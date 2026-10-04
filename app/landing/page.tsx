@@ -1,11 +1,3 @@
-/**
- * LANDING PAGE WITH MASKED SECTIONS
- * This is the full landing page with sections after Hero masked during prelaunch.
- * Only the Hero section is visible; other sections are commented out.
- *
- * SEE: docs/operations/launch/PRELAUNCH-RESTORATION.md for restoration instructions when ready to launch.
- */
-
 import { FAQSection } from '@/components/faq-section'
 import Features from '@/components/features'
 import Hero from '@/components/hero'

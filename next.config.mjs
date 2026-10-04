@@ -23,6 +23,11 @@ const nextConfig = {
 				destination: '/',
 				permanent: true,
 			},
+			{
+				source: '/prelaunch',
+				destination: '/chat',
+				permanent: true,
+			},
 		];
 	},
 	async headers() {
@@ -31,6 +36,7 @@ const nextConfig = {
 		if (process.env.NODE_ENV !== 'production') {
 			scriptSources.push("'unsafe-eval'");
 			scriptSources.push('https://unpkg.com');
+			scriptSources.push('https://va.vercel-scripts.com');
 		}
 		if (analyticsId) {
 			scriptSources.push('https://www.googletagmanager.com');

@@ -149,10 +149,10 @@ export function TestimonialsSection() {
 
 				<div className="mt-12 flex justify-center">
 					<Link
-						href="/prelaunch"
+						href="/chat"
 						className="glass group relative inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-medium text-white transition-all hover:scale-105 hover:border-white/30 hover:shadow-xl"
 					>
-						Join early access →
+						Start Chat →
 					</Link>
 				</div>
 			</div>

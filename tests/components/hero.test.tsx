@@ -97,12 +97,13 @@ describe('Hero', () => {
 		mockUseAuth.mockReturnValue({ isAuthenticated: false })
 	})
 
-	it('sends logged-out users to early access from the primary CTA', () => {
+	it('sends logged-out users to chat from the primary CTA', () => {
 		render(<Hero showGlowSphere={false} />)
 
-		expect(
-			screen.getByRole('link', { name: /get early access/i })
-		).toHaveAttribute('href', '/prelaunch')
+		expect(screen.getByRole('link', { name: /start chat/i })).toHaveAttribute(
+			'href',
+			'/chat'
+		)
 	})
 
 	it('sends logged-in users directly to chat from the primary CTA', () => {

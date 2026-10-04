@@ -321,12 +321,9 @@ export default function Hero({ showGlowSphere = true }: HeroProps) {
 
 				{/* CTAs */}
 				<div className="hero-primary-cta mt-10 flex flex-col sm:flex-row justify-center gap-4 items-center">
-					<Link
-						prefetch={false}
-						href={isAuthenticated ? '/chat' : '/prelaunch'}
-					>
+					<Link prefetch={false} href="/chat">
 						<Button className="bg-gradient-to-r from-white to-[#f8fafc] text-black hover:from-[#f8fafc] hover:to-white rounded-full px-8 py-6 text-lg font-medium transition-all hover:scale-105 hover:shadow-2xl hover:shadow-white/20">
-							{isAuthenticated ? 'Open Chat' : 'Get Early Access'}{' '}
+							{isAuthenticated ? 'Open Chat' : 'Start Chat'}{' '}
 							<MoveRight className="ml-2 h-5 w-5" />
 						</Button>
 					</Link>

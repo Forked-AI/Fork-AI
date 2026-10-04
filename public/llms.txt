@@ -5,7 +5,7 @@
 - [ForkAI homepage](https://forkai.tech/): Product overview, branching workflow, supported use cases, pricing, and frequently asked questions.
 - [Branching AI chat guide](https://forkai.tech/branching-ai-chat): Detailed explanation of branching conversations, model comparison, research workflows, and selective sharing.
 - [Privacy policy and terms](https://forkai.tech/policy): Account, conversation, billing, and privacy terms.
-- [Early access](https://forkai.tech/prelaunch): Join the ForkAI early-access waitlist.
+- [Start Chat](https://forkai.tech/chat): Open the live ForkAI workspace to branch conversations and compare AI models.
 
 ## Product facts
 - ForkAI preserves the source conversation when a user explores an alternate branch.

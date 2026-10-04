@@ -1,10 +1,3 @@
-/**
- * SITE HEADER - PRELAUNCH CONFIGURATION
- * Navigation links point to /landing route during prelaunch phase.
- *
- * SEE: docs/operations/launch/PRELAUNCH-RESTORATION.md for restoration instructions when ready to launch.
- */
-
 'use client'
 
 import { authClient } from '@/lib/auth-client'
@@ -33,7 +26,7 @@ export function SiteHeader() {
 		getSession()
 	}, [])
 
-	// Check if on landing page (where sections exist) during prelaunch
+	// Check if on a landing page with section navigation.
 	const isHomePage = pathname === '/' || pathname === '/landing'
 
 	useEffect(() => {
@@ -196,10 +189,10 @@ export function SiteHeader() {
 							</Link>
 
 							<Link
-								href="/prelaunch"
+								href="/chat"
 								className="rounded-full font-bold relative cursor-pointer hover:-translate-y-0.5 transition-all duration-200 inline-block text-center bg-gradient-to-r from-[#e2e8f0] to-white text-black shadow-xl shadow-white/20 hover:shadow-2xl hover:shadow-white/30 px-6 py-2 text-sm shimmer-hover"
 							>
-								Get Early Access
+								Start Chat
 							</Link>
 						</>
 					)}
@@ -300,10 +293,10 @@ export function SiteHeader() {
 											Login
 										</Link>
 										<Link
-											href="/prelaunch"
+											href="/chat"
 											className="px-4 py-3 text-lg font-bold text-center bg-gradient-to-r from-[#e2e8f0] to-white text-black rounded-full shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200"
 										>
-											Get Early Access
+											Start Chat
 										</Link>
 									</>
 								)}

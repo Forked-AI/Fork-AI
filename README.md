@@ -1,6 +1,6 @@
-# Fork AI
+# ForkAI
 
-Fork AI is a Next.js chat application with account-based conversation
+ForkAI is a Next.js chat application with account-based conversation
 management, branching message trees, public sharing, account export, and
 multi-model AI chat.
 
@@ -8,8 +8,8 @@ multi-model AI chat.
 
 Prerequisites:
 
-- Node.js 18+
-- pnpm
+- Node.js 22.12+ (the CI workflow uses Node.js 22)
+- pnpm 10.31.0 (matching CI)
 - PostgreSQL
 - Redis, required for BullMQ workers and recommended for rate limits
 
@@ -25,16 +25,18 @@ Create a local environment file:
 cp .env.example .env
 ```
 
-At minimum, set `DATABASE_URL`, auth secrets/provider credentials, and
-`MISTRAL_API_KEY` before using chat features. See
-[docs/developer-docs/ENVIRONMENT.md](docs/developer-docs/ENVIRONMENT.md) for the full
-variable reference.
+Set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_BASE_URL`, and
+`NEXT_PUBLIC_BETTER_AUTH_URL`. Generate a random auth secret with
+`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+Set `MISTRAL_API_KEY` before using Mistral chat models. Configure SMTP for account
+verification and password-reset emails, and Google credentials if enabling Google
+sign-in. [`.env.example`](.env.example) lists the available settings.
 
 Prepare Prisma:
 
 ```bash
 pnpm prisma:generate
-npx prisma db push
+pnpm exec prisma db push
 ```
 
 Run the app:
@@ -66,34 +68,42 @@ pnpm worker
 | `pnpm worker`        | Start BullMQ workers                         |
 | `pnpm prisma:generate` | Generate the Prisma client                 |
 
-## Documentation
+## Launch and deployment
 
-Start with [docs/README.md](docs/README.md).
+The public homepage is `/`. `/landing` redirects permanently to `/`, and the
+retired `/prelaunch` page redirects permanently to `/chat`. Landing-page calls to
+action open `/chat` for both guests and signed-in users. Existing waitlist data
+remains available in the admin console.
 
-Developer docs:
+Before releasing, run `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`,
+`pnpm build`, and `pnpm test:launch`. The launch smoke check starts a temporary
+production server and verifies the homepage, legacy redirects (including query
+parameters), guest chat, auth pages, SEO endpoints, and security headers.
+The [CI workflow](.github/workflows/ci.yml) runs the quality checks with
+ephemeral PostgreSQL and Redis services.
 
-- [Getting started](docs/developer-docs/GETTING-STARTED.md)
-- [Environment variables](docs/developer-docs/ENVIRONMENT.md)
-- [Architecture](docs/developer-docs/ARCHITECTURE.md)
-- [Data model](docs/developer-docs/DATA-MODEL.md)
-- [API routes](docs/developer-docs/API.md)
-- [Async jobs](docs/developer-docs/ASYNC-JOBS.md)
-- [Testing](docs/developer-docs/TESTING.md)
-- [Usage and cost ledger](docs/developer-docs/USAGE-LEDGER.md)
-- [Commit lint guide](docs/development/COMMIT-LINT.md)
-- [CI/CD operations](docs/operations/CI-CD.md)
+The [production workflow](.github/workflows/deploy-production.yml) deploys the
+tested main-branch commit to Vercel after CI succeeds. It requires the repository
+secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`, plus the production
+environment configured in Vercel. Set the production app URLs and auth secret
+there. Database migrations run only when the repository variable
+`RUN_PRODUCTION_MIGRATIONS` is `true` and `PRODUCTION_DATABASE_URL` is configured.
+Prepare an existing database's migration history before enabling this option;
+`prisma db push` above is only for local development.
 
-Business analysis docs:
+Enable Web Analytics and Speed Insights in the Vercel project to receive the
+root-layout telemetry. Google Analytics is optional through `NEXT_PUBLIC_GA_ID`;
+leave it empty to omit the Google script. After deployment, check `/`, both legacy
+redirects, desktop and mobile chat links, sign-in, and a chat response. Confirm the
+analytics scripts load without security-policy errors and events reach the
+enabled dashboards.
 
-- [BA index](docs/business-analysis/README.md)
-- [Product overview](docs/business-analysis/PRODUCT-OVERVIEW.md)
-- [User stories](docs/business-analysis/USER-STORIES.md)
-- [Functional requirements](docs/business-analysis/FUNCTIONAL-REQUIREMENTS.md)
-- [Acceptance criteria](docs/business-analysis/ACCEPTANCE-CRITERIA.md)
-- [User journeys](docs/business-analysis/USER-JOURNEYS.md)
-- [Requirements traceability](docs/business-analysis/REQUIREMENTS-TRACEABILITY.md)
-- [Business rules](docs/business-analysis/BUSINESS-RULES.md)
-- [Risks and assumptions](docs/business-analysis/RISKS-ASSUMPTIONS.md)
+## Code references
+
+- [Environment settings](.env.example)
+- [Database schema](prisma/schema.prisma) and [migrations](prisma/migrations)
+- [Application routes](app) and [shared services](lib)
+- [Background workers](workers) and [tests](tests)
 
 ## Project Structure
 
@@ -102,7 +112,6 @@ fork-ai/
 ├── app/          # Next.js app routes, layouts, pages, and route handlers
 ├── components/   # React UI and feature components
 ├── contexts/     # React context providers
-├── docs/         # Product, developer, testing, operations, and provider docs
 ├── emails/       # React Email templates
 ├── hooks/        # Client-side hooks
 ├── lib/          # Server/client utilities, services, and integrations
@@ -126,7 +135,6 @@ fork-ai/
 
 ## Contributing
 
-Use Conventional Commits as described in
-[docs/development/COMMIT-LINT.md](docs/development/COMMIT-LINT.md). Before
-opening a PR, run the smallest relevant test set plus `pnpm lint` when the
-change touches TypeScript or React code.
+Use Conventional Commits, for example `feat(chat): add branch navigation` or
+`fix(auth): handle expired sessions`. Before opening a PR, run the smallest
+relevant test set plus `pnpm lint` when the change touches TypeScript or React code.

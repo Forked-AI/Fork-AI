@@ -63,6 +63,29 @@ describe('SiteHeader', () => {
 		expect(screen.getAllByText('Features').length).toBeGreaterThan(0)
 	})
 
+	it('shows a direct chat link for guests on desktop', async () => {
+		render(<SiteHeader />)
+
+		await waitFor(() => {
+			expect(authClientMocks.getSession).toHaveBeenCalled()
+		})
+		expect(screen.getByRole('link', { name: 'Start Chat' })).toHaveAttribute(
+			'href',
+			'/chat'
+		)
+	})
+
+	it('shows a direct chat link for guests in the mobile menu', async () => {
+		render(<SiteHeader />)
+
+		fireEvent.click(screen.getByRole('button', { name: 'Toggle menu' }))
+		const links = screen.getAllByRole('link', { name: 'Start Chat' })
+		expect(links).toHaveLength(2)
+		for (const link of links) {
+			expect(link).toHaveAttribute('href', '/chat')
+		}
+	})
+
 	it('shows a direct chat link for signed-in users on desktop', async () => {
 		authClientMocks.getSession.mockResolvedValue({
 			data: {

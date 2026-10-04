@@ -1,6 +1,8 @@
 import { Providers } from '@/components/providers'
 import { fraunces, geist, manrope } from '@/lib/fonts'
 import { SITE_URL } from '@/lib/site-config'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import 'katex/dist/katex.min.css'
 import type { Metadata } from 'next'
 import Script from 'next/script'
@@ -105,6 +107,8 @@ export default function RootLayout({
 			</head>
 			<body suppressHydrationWarning>
 				<Providers>{children}</Providers>
+				<Analytics />
+				<SpeedInsights />
 			</body>
 		</html>
 	)

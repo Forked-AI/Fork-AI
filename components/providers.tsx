@@ -27,7 +27,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
 		!shouldHideGlobalChrome
 
 	// Show scroll indicator on pages with footer and potentially short content
-	// Note: prelaunch handles its own scroll indicator
 	const showScrollIndicator = !shouldHideGlobalChrome && needsExtraPadding
 	const mainClassName = [
 		needsExtraPadding ? 'min-h-screen pb-96' : '',

@@ -95,3 +95,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Launch smoke checks
+        run: pnpm test:launch

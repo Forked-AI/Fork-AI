@@ -32,11 +32,11 @@ export function NewReleasePromo() {
 								The best AI UX you have ever experienced.
 							</p>
 							<p className="text-white/60 mb-6">
-								Join early users shaping the future of multi-AI workflows.
+								Branch conversations and explore ideas with multiple AI models.
 							</p>
 							<GitBranch className="w-16 h-16 mx-auto mb-4 text-white" />
 							<div className="flex items-center justify-center">
-								<a href="/prelaunch">
+								<a href="/chat">
 									<div className="group glass glass-hover flex h-[64px] cursor-pointer items-center gap-2 rounded-full p-[11px] mt-10 shimmer">
 										<div className="bg-gradient-to-r from-[#cbd5e1] to-[#94a3b8] flex h-[43px] items-center justify-center rounded-full border border-white/20 shadow-lg">
 											<p className="mr-3 ml-2 flex items-center justify-center gap-2 font-medium tracking-tight text-black">
@@ -57,7 +57,7 @@ export function NewReleasePromo() {
 													<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
 													<path d="M2 12h20"></path>
 												</svg>
-												Get Early Access
+												Start Chat
 											</p>
 										</div>
 										<div className="flex size-[26px] items-center justify-center rounded-full border-2 border-white/30 transition-all ease-in-out group-hover:ml-2 group-hover:border-white/50 group-hover:rotate-45">
