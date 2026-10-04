@@ -22,7 +22,8 @@ env:
   NEXT_PUBLIC_BASE_URL: http://localhost:3000
   NEXT_PUBLIC_BETTER_AUTH_URL: http://localhost:3000
   NEXT_PUBLIC_GA_ID: ''
-  # Test-only value for the disposable CI services.
+
+  # Test-only value, used solely with the disposable CI services.
   BETTER_AUTH_SECRET: 'forkai-disposable-ci-auth-secret-do-not-use-in-production'
   MISTRAL_API_KEY: ''
   OPENAI_API_KEY: ''
@@ -96,7 +97,34 @@ jobs:
         run: pnpm test
 
       - name: Build
-        run: pnpm build
+        env:
+          E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fork_ai_ci
+          E2E_REDIS_URL: redis://localhost:6379
+          E2E_BASE_URL: http://localhost:3000
+        run: pnpm build:e2e
 
       - name: Launch smoke checks
         run: pnpm test:launch
+
+      - name: Offline AI evaluations
+        run: pnpm ai:evaluate:ci
+
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser release checks
+        env:
+          E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fork_ai_ci
+          E2E_REDIS_URL: redis://localhost:6379
+          E2E_BASE_URL: http://localhost:3000
+        run: pnpm test:e2e
+
+      - name: Upload browser report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-browser-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

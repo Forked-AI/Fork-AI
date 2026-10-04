@@ -2,6 +2,7 @@
 	"name": "fork-ai",
 	"version": "0.1.0",
 	"private": true,
+	"packageManager": "pnpm@10.31.0",
 	"scripts": {
 		"prisma:generate": "prisma generate",
 		"usage:backfill": "tsx scripts/backfill-usage-ledger.ts",
@@ -21,7 +22,10 @@
 		"test:launch": "node scripts/launch-smoke.mjs",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
-		"bench": "vitest bench"
+		"bench": "vitest bench",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui",
+		"build:e2e": "node --import tsx scripts/e2e-build.mjs"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.1063.0",
@@ -112,6 +116,7 @@
 		"zod": "3.25.76"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.63.0",
 		"@tailwindcss/postcss": "^4.1.9",
 		"@testing-library/jest-dom": "^6.9.1",
 		"@testing-library/react": "^16.3.2",
@@ -137,6 +142,5 @@
 		"tw-animate-css": "1.3.3",
 		"typescript": "^5",
 		"vitest": "^4.0.18"
-	},
-	"packageManager": "pnpm@10.31.0"
+	}
 }

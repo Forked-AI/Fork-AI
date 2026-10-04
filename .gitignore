@@ -33,3 +33,4 @@ docs/
 !evals/fixtures/files/*.md
 playwright-report/
 test-results/
+!RELEASE_CHECKLIST.md
