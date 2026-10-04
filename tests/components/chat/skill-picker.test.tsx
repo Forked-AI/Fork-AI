@@ -4,7 +4,7 @@ import type {
 	SkillCollectionView,
 	SkillTemplate,
 } from '@/lib/skills/catalog'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -584,28 +584,33 @@ describe('SkillPicker', () => {
 		renderPicker()
 
 		await user.click(screen.getByRole('tab', { name: 'Create' }))
-		await user.type(screen.getByLabelText(/^Name/), 'My Custom Skill')
-		await user.type(
-			screen.getByLabelText(/^Description/),
-			'Creates a useful structured response.'
-		)
-		await user.type(
-			screen.getByLabelText(/^When to use/),
-			'Use this for requests that need a structured response.'
-		)
-		await user.type(
-			screen.getByLabelText(/^Instructions/),
-			'Analyze the request and produce a clear structured answer.'
-		)
+		fireEvent.change(screen.getByLabelText(/^Name/), {
+			target: { value: 'My Custom Skill' },
+		})
+		fireEvent.change(screen.getByLabelText(/^Description/), {
+			target: { value: 'Creates a useful structured response.' },
+		})
+		fireEvent.change(screen.getByLabelText(/^When to use/), {
+			target: {
+				value: 'Use this for requests that need a structured response.',
+			},
+		})
+		fireEvent.change(screen.getByLabelText(/^Instructions/), {
+			target: {
+				value: 'Analyze the request and produce a clear structured answer.',
+			},
+		})
 		await user.click(screen.getByRole('button', { name: 'Save private skill' }))
 
 		await waitFor(() => {
 			expect(skillMocks.createSkill).toHaveBeenCalledTimes(1)
 		})
-		expect(screen.getByRole('tab', { name: 'My Library' })).toHaveAttribute(
-			'data-state',
-			'active'
-		)
+		await waitFor(() => {
+			expect(screen.getByRole('tab', { name: 'My Library' })).toHaveAttribute(
+				'data-state',
+				'active'
+			)
+		})
 
 		await user.click(screen.getByRole('tab', { name: 'Create' }))
 		expect(screen.getByLabelText(/^Name/)).toHaveValue('')

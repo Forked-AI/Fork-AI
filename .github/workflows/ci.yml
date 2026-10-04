@@ -22,6 +22,8 @@ env:
   NEXT_PUBLIC_BASE_URL: http://localhost:3000
   NEXT_PUBLIC_BETTER_AUTH_URL: http://localhost:3000
   NEXT_PUBLIC_GA_ID: ''
+  # Test-only value for the disposable CI services.
+  BETTER_AUTH_SECRET: 'forkai-disposable-ci-auth-secret-do-not-use-in-production'
   MISTRAL_API_KEY: ''
   OPENAI_API_KEY: ''
   RAG_EMBEDDING_PROVIDER: local
@@ -81,8 +83,8 @@ jobs:
       - name: Generate Prisma client
         run: pnpm run prisma:generate
 
-      - name: Apply migrations to ephemeral database
-        run: pnpm exec prisma migrate deploy
+      - name: Synchronize disposable CI database schema
+        run: pnpm exec prisma db push
 
       - name: Typecheck
         run: pnpm exec tsc --noEmit --pretty false

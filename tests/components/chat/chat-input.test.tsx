@@ -1,5 +1,5 @@
 import { ChatInput } from '@/components/chat/chat-input'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -42,12 +42,13 @@ vi.mock('@/components/chat/skill-picker', () => ({
 
 describe('ChatInput', () => {
 	afterEach(() => {
+		vi.useRealTimers()
 		vi.restoreAllMocks()
 		vi.unstubAllGlobals()
 	})
 
 	it('debounces rapid repeated send actions', async () => {
-		const user = userEvent.setup()
+		vi.useFakeTimers()
 		const onSendMessage = vi.fn().mockResolvedValue(undefined)
 
 		render(<ChatInput onSendMessage={onSendMessage} />)
@@ -55,8 +56,10 @@ describe('ChatInput', () => {
 		const textbox = screen.getByRole('textbox')
 		const sendButton = screen.getByRole('button', { name: /send message/i })
 
-		await user.type(textbox, 'First message')
-		await user.click(sendButton)
+		fireEvent.change(textbox, { target: { value: 'First message' } })
+		await act(async () => {
+			fireEvent.click(sendButton)
+		})
 		expect(onSendMessage).toHaveBeenCalledTimes(1)
 		expect(onSendMessage).toHaveBeenLastCalledWith(
 			'First message',
@@ -66,14 +69,22 @@ describe('ChatInput', () => {
 			[]
 		)
 
-		await user.type(textbox, 'Second message')
-		await user.click(sendButton)
+		fireEvent.change(textbox, { target: { value: 'Second message' } })
+		fireEvent.click(sendButton)
 		expect(onSendMessage).toHaveBeenCalledTimes(1)
 
-		await new Promise((resolve) => setTimeout(resolve, 550))
-		await user.clear(textbox)
-		await user.type(textbox, 'Third message')
-		await user.click(sendButton)
+		await act(async () => {
+			vi.advanceTimersByTime(499)
+		})
+		fireEvent.click(sendButton)
+		expect(onSendMessage).toHaveBeenCalledTimes(1)
+		await act(async () => {
+			vi.advanceTimersByTime(1)
+		})
+		fireEvent.change(textbox, { target: { value: 'Third message' } })
+		await act(async () => {
+			fireEvent.click(sendButton)
+		})
 		expect(onSendMessage).toHaveBeenCalledTimes(2)
 		expect(onSendMessage).toHaveBeenLastCalledWith(
 			'Third message',

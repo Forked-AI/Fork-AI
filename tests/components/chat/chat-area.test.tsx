@@ -55,7 +55,10 @@ const mockSelectedConversationIdState = vi.hoisted(() => ({
 	selectedConversationId: null as string | null,
 }))
 
+const mockSearchParams = vi.hoisted(() => new URLSearchParams())
+
 vi.mock('next/navigation', () => ({
+	useSearchParams: () => mockSearchParams,
 	useRouter: () => ({
 		replace: mockRouterReplace,
 	}),

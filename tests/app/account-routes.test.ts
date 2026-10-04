@@ -18,6 +18,7 @@ const prismaMocks = vi.hoisted(() => ({
 	memberFindMany: vi.fn(),
 	memberCount: vi.fn(),
 	fileObjectFindMany: vi.fn(),
+	messageFeedbackFindMany: vi.fn(),
 }));
 const storageMocks = vi.hoisted(() => ({
 	deleteStoredFileObjects: vi.fn(),
@@ -61,11 +62,18 @@ vi.mock("@/lib/prisma", () => ({
 		fileObject: {
 			findMany: prismaMocks.fileObjectFindMany,
 		},
+		messageFeedback: {
+			findMany: prismaMocks.messageFeedbackFindMany,
+		},
 	},
 }));
 
 vi.mock("@/lib/rag/storage", () => ({
 	deleteStoredFileObjects: storageMocks.deleteStoredFileObjects,
+}));
+
+vi.mock("@/lib/queue/account-export", () => ({
+	enqueueAccountExportJob: vi.fn(),
 }));
 
 vi.mock("@/lib/idempotency", () => ({
@@ -104,6 +112,7 @@ describe("account lifecycle routes", () => {
 		prismaMocks.memberFindMany.mockReset();
 		prismaMocks.memberCount.mockReset();
 		prismaMocks.fileObjectFindMany.mockReset();
+		prismaMocks.messageFeedbackFindMany.mockReset();
 		storageMocks.deleteStoredFileObjects.mockReset();
 		authMocks.getSession.mockResolvedValue({ user: { id: "user-1" } });
 		prismaMocks.usageEventFindMany.mockResolvedValue([]);
@@ -112,6 +121,7 @@ describe("account lifecycle routes", () => {
 		prismaMocks.memberFindMany.mockResolvedValue([]);
 		prismaMocks.memberCount.mockResolvedValue(0);
 		prismaMocks.fileObjectFindMany.mockResolvedValue([]);
+		prismaMocks.messageFeedbackFindMany.mockResolvedValue([]);
 		storageMocks.deleteStoredFileObjects.mockResolvedValue(undefined);
 	});
 
@@ -185,6 +195,48 @@ describe("account lifecycle routes", () => {
 		expect(payload.shares).toHaveLength(1);
 		expect(payload.usageEvents).toEqual([]);
 		expect(payload.quotaLedgers).toEqual([]);
+		expect(payload.feedback).toEqual([]);
+	});
+
+	it("exports populated feedback owned by the authenticated user", async () => {
+		prismaMocks.userFindUnique.mockResolvedValue({
+			id: "user-1",
+			name: "Viewer",
+			email: "viewer@example.com",
+			createdAt: new Date("2026-04-08T00:00:00.000Z"),
+			updatedAt: new Date("2026-04-08T00:00:00.000Z"),
+		});
+		prismaMocks.conversationFindMany.mockResolvedValue([]);
+		prismaMocks.sharedFindMany.mockResolvedValue([]);
+		prismaMocks.messageFeedbackFindMany.mockResolvedValue([
+			{
+				id: "feedback-1",
+				messageId: "message-1",
+				type: "negative",
+				reasons: ["incorrect"],
+				comment: "Please correct this",
+				correctionJson: null,
+				lifecycleState: "new",
+				redactedComment: null,
+				redactedCorrectionJson: null,
+				createdAt: new Date("2026-04-08T00:00:00.000Z"),
+				updatedAt: new Date("2026-04-08T00:00:00.000Z"),
+			},
+		]);
+		const response = await exportAccount(
+			new Request("http://localhost/api/account/export")
+		);
+		expect(response.status).toBe(200);
+		const payload = await response.json();
+		expect(payload.feedback).toHaveLength(1);
+		expect(payload.feedback[0]).toMatchObject({
+			id: "feedback-1",
+			messageId: "message-1",
+			reasons: ["incorrect"],
+		});
+		expect(prismaMocks.messageFeedbackFindMany).toHaveBeenCalledWith(
+			expect.objectContaining({ where: { userId: "user-1" } })
+		);
 	});
 
 	it("revokes all active shares for the authenticated user", async () => {

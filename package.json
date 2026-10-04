@@ -137,5 +137,6 @@
 		"tw-animate-css": "1.3.3",
 		"typescript": "^5",
 		"vitest": "^4.0.18"
-	}
+	},
+	"packageManager": "pnpm@10.31.0"
 }

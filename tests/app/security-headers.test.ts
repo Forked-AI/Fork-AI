@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("Next.js security headers", () => {
 	it("sets core hardening headers for all routes", async () => {
+		if (!nextConfig.headers)
+			throw new Error("Security headers are not configured");
 		const headers = await nextConfig.headers();
 
 		expect(headers[0]).toMatchObject({ source: "/(.*)" });
@@ -26,6 +28,8 @@ describe("Next.js security headers", () => {
 });
 
 async function getContentSecurityPolicy() {
+	if (!nextConfig.headers)
+		throw new Error("Security headers are not configured");
 	const headers = await nextConfig.headers();
 	const policy = headers
 		.find((rule) => rule.source === "/(.*)")

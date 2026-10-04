@@ -29,3 +29,7 @@ generated
 docs/
 *.md
 .agents
+
+!evals/fixtures/files/*.md
+playwright-report/
+test-results/

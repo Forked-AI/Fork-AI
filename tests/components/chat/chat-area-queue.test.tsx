@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockRouterReplace = vi.hoisted(() => vi.fn())
+const mockSearchParams = vi.hoisted(() => new URLSearchParams())
 const mockLogout = vi.hoisted(() => vi.fn())
 const mockSelectedConversationIdState = vi.hoisted(() => ({
 	selectedConversationId: null as string | null,
@@ -13,6 +14,7 @@ const mockSelectedConversationIdState = vi.hoisted(() => ({
 const navigateSiblingMock = vi.hoisted(() => vi.fn())
 
 vi.mock('next/navigation', () => ({
+	useSearchParams: () => mockSearchParams,
 	useRouter: () => ({
 		replace: mockRouterReplace,
 	}),
