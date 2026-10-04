@@ -54,6 +54,7 @@ interface ConversationMessagePayload {
 }
 
 export interface ConversationDetailPayload {
+	activeMessageIds?: string | null;
 	id: string;
 	title: string;
 	messages: ConversationMessagePayload[];

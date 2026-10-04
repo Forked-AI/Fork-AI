@@ -154,7 +154,7 @@ export function ConversationMessageList({
 			className="relative flex-1 overflow-y-auto w-full"
 		>
 			{displayedMessages.length > 0 ? (
-				<div className="mx-auto max-w-4xl space-y-6 px-12 py-8">
+				<div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-12">
 					{displayedMessages.map((message) => (
 						<MessageBubble
 							key={message.id}

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockRouterReplace = vi.hoisted(() => vi.fn())
+const mockSearchParams = vi.hoisted(() => new URLSearchParams())
 const mockSendMessage = vi.hoisted(() => vi.fn())
 const mockInvalidateConversations = vi.hoisted(() => vi.fn())
 const mockUseConversationLoader = vi.hoisted(() => vi.fn())
@@ -54,8 +55,6 @@ const mockDisplayedMessagesState = vi.hoisted(() => ({
 const mockSelectedConversationIdState = vi.hoisted(() => ({
 	selectedConversationId: null as string | null,
 }))
-
-const mockSearchParams = vi.hoisted(() => new URLSearchParams())
 
 vi.mock('next/navigation', () => ({
 	useSearchParams: () => mockSearchParams,
@@ -445,6 +444,34 @@ describe('ChatArea', () => {
 			[],
 			[]
 		)
+	})
+
+	it('clears selected reply context and quote insertion when switching conversations', async () => {
+		mockDisplayedMessagesState.displayedMessages = [
+			{ id: 'user-1', role: 'user', content: 'Hello', createdAt: new Date() },
+			{
+				id: 'assistant-1',
+				role: 'assistant',
+				content: 'Hi there',
+				parentMessageId: 'user-1',
+				createdAt: new Date(),
+			},
+		]
+		const user = userEvent.setup()
+		const { rerender } = render(<ChatArea />)
+		await user.click(screen.getByTestId('trigger-quote-selection'))
+		await user.click(
+			screen.getByRole('button', { name: /reply to selection/i })
+		)
+		expect(screen.getByTestId('branch-kind')).toHaveTextContent(
+			'selected-reply'
+		)
+		mockSelectedConversationIdState.selectedConversationId =
+			'conversation-other'
+		rerender(<ChatArea />)
+		expect(screen.getByTestId('branch-kind')).toBeEmptyDOMElement()
+		expect(screen.getByTestId('quote-insertion')).toBeEmptyDOMElement()
+		expect(screen.getByTestId('branch-preview')).toBeEmptyDOMElement()
 	})
 
 	it('uses native history replacement and keeps the pending conversation id until URL sync completes', async () => {

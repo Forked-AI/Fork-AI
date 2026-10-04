@@ -343,3 +343,73 @@ describe('navigation stability', () => {
 		expect(['a', 'c']).toContain(activeId)
 	})
 })
+
+describe('saved branch selections', () => {
+	it('restores the saved branch when reopening or reloading', () => {
+		const { result } = renderHook(() =>
+			useMessageTree(BRANCHED, {
+				scopeId: 'one',
+				savedPath: JSON.stringify(['root', 'a', 'b']),
+			})
+		)
+		expect(
+			result.current.getActivePath(BRANCHED).map((message) => message.id)
+		).toEqual(['root', 'a', 'b'])
+	})
+	it('emits the complete path and resets when switching conversations', () => {
+		const paths: string[][] = []
+		const { result, rerender } = renderHook(
+			({ scopeId }) =>
+				useMessageTree(BRANCHED, {
+					scopeId,
+					onActivePathChange: (ids) => paths.push(ids),
+				}),
+			{ initialProps: { scopeId: 'one' } }
+		)
+		act(() => result.current.navigateSibling(BRANCHED[3], 'prev'))
+		expect(paths).toEqual([['root', 'a', 'b']])
+		rerender({ scopeId: 'two' })
+		expect(
+			result.current.getActivePath(BRANCHED).map((message) => message.id)
+		).toEqual(['root', 'c'])
+	})
+	it('ignores a saved path belonging to another tree', () => {
+		const { result } = renderHook(() =>
+			useMessageTree(BRANCHED, { savedPath: JSON.stringify(['foreign']) })
+		)
+		expect(
+			result.current.getActivePath(BRANCHED).map((message) => message.id)
+		).toEqual(['root', 'c'])
+	})
+})
+
+describe('streaming branches', () => {
+	it('follows a new streamed branch and persists its final real message path', () => {
+		const paths: string[][] = []
+		const save = (ids: string[]) => paths.push(ids)
+		const streaming = msg('new-answer', 'assistant', 'New answer', 'root', 4)
+		streaming.isStreaming = true
+		const { result, rerender } = renderHook(
+			({ messages }) =>
+				useMessageTree(messages, {
+					scopeId: 'one',
+					savedPath: JSON.stringify(['root', 'a', 'b']),
+					onActivePathChange: save,
+				}),
+			{ initialProps: { messages: [...BRANCHED, streaming] } }
+		)
+		expect(
+			result.current
+				.getActivePath([...BRANCHED, streaming])
+				.map((message) => message.id)
+		).toEqual(['root', 'new-answer'])
+		expect(paths).toEqual([])
+		rerender({
+			messages: [
+				...BRANCHED,
+				{ ...streaming, isStreaming: false, status: 'completed' as const },
+			],
+		})
+		expect(paths).toEqual([['root', 'new-answer']])
+	})
+})

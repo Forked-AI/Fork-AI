@@ -75,6 +75,7 @@ interface CollectionCacheEntry {
 }
 
 interface UpdateConversationVariables {
+	activeMessageIds?: string[];
 	id: string;
 	title?: string;
 	collectionId?: string | null;
@@ -210,12 +211,13 @@ function patchConversationTitleInCaches(
 }
 
 // Fetch conversations list
-async function fetchConversations(
+export async function fetchConversations(
 	page: number = 1,
 	limit: number = 20,
 	collectionId?: string | null,
 	search?: string,
-	pinned?: boolean
+	pinned?: boolean,
+	signal?: AbortSignal
 ): Promise<ConversationsResponse> {
 	const params = new URLSearchParams({
 		page: page.toString(),
@@ -239,6 +241,7 @@ async function fetchConversations(
 
 	const response = await fetch(`/api/conversations?${params}`, {
 		credentials: "include",
+		signal,
 	});
 
 	if (!response.ok) {
@@ -288,7 +291,12 @@ async function deleteConversation(id: string): Promise<void> {
 // Update conversation (title, collection, or pin state)
 async function updateConversation(
 	id: string,
-	data: { title?: string; collectionId?: string | null; isPinned?: boolean }
+	data: {
+		title?: string;
+		collectionId?: string | null;
+		isPinned?: boolean;
+		activeMessageIds?: string[];
+	}
 ): Promise<{ conversation: ConversationPreview }> {
 	const response = await fetch(`/api/conversations/${id}`, {
 		method: "PATCH",
@@ -578,6 +586,21 @@ export function useConversations(options: UseConversationsOptions = {}) {
 			);
 		},
 		onSuccess: (data, variables) => {
+			if (variables.activeMessageIds !== undefined) {
+				clearCachedConversationDetail(variables.id);
+				queryClient.setQueryData<ConversationDetailPayload>(
+					conversationDetailQueryKey(variables.id),
+					(current) =>
+						current
+							? {
+									...current,
+									activeMessageIds: JSON.stringify(
+										variables.activeMessageIds
+									),
+								}
+							: current
+				);
+			}
 			if (variables.collectionId !== undefined) {
 				return;
 			}

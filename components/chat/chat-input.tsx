@@ -1215,7 +1215,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 						/>
 
 						{/* Bottom Actions */}
-						<div className="flex items-center justify-between px-3 pb-3">
+						<div className="flex flex-wrap items-center justify-between gap-y-2 px-3 pb-3">
 							<div className="flex items-center gap-1">
 								<SkillPicker
 									conversationId={conversationId}
@@ -1277,12 +1277,14 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 								</button>
 							</div>
 
-							<div className="flex items-center gap-2">
+							<div className="ml-auto flex max-w-full shrink-0 items-center gap-2">
 								{/* Model Selector */}
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
 										<button className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground bg-card/50 border border-border/50 rounded-lg hover:text-primary hover:border-primary/50 transition-all">
-											<span>{selectedModel.name}</span>
+											<span className="max-w-24 truncate sm:max-w-none">
+												{selectedModel.name}
+											</span>
 											<ChevronDown className="w-3 h-3" />
 										</button>
 									</DropdownMenuTrigger>

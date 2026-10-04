@@ -476,9 +476,53 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 		[queryClient]
 	);
 
+	const loadRequestIdRef = useRef(0);
+	// Stop ongoing generation
+	const stopGeneration = useCallback(() => {
+		const requestController = abortControllerRef.current;
+		const abortLocalRequest = () => {
+			if (requestController) {
+				requestController.abort();
+				abortControllerRef.current = null;
+			}
+		};
+		const assistantMessageId = activeAssistantMessageIdRef.current;
+		abortLocalRequest();
+		if (
+			assistantMessageId &&
+			!assistantMessageId.startsWith("temp-assistant-")
+		) {
+			void fetch(`/api/messages/${assistantMessageId}/cancel`, {
+				method: "POST",
+				headers: createIdempotencyHeaders("cancel-generation"),
+			}).catch(() => {
+				setError(
+					"Could not confirm cancellation. Please check the response before retrying."
+				);
+			});
+		}
+		inFlightSendRef.current = false;
+		// Mark streaming message as complete
+		setMessages((prev) =>
+			prev.map((msg) =>
+				msg.isStreaming
+					? {
+							...msg,
+							isStreaming: false,
+							isStopped: true,
+							status: "cancelled",
+						}
+					: msg
+			)
+		);
+		setIsStreaming(false);
+	}, []);
+
 	// Load an existing conversation
 	const loadConversation = useCallback(
 		async (convId: string) => {
+			const requestId = ++loadRequestIdRef.current;
+			if (abortControllerRef.current) stopGeneration();
 			try {
 				setError(null);
 				const queryKey = conversationDetailQueryKey(convId);
@@ -491,11 +535,13 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					conversation = await fetchConversationDetail(convId);
 				}
 
+				if (requestId !== loadRequestIdRef.current) return;
 				cacheConversationDetail(conversation);
 				queryClient.setQueryData(queryKey, conversation);
 				setConversationId(convId);
 				setMessages(mapConversationDetailMessages(conversation));
 			} catch (err) {
+				if (requestId !== loadRequestIdRef.current) return;
 				const errorMessage =
 					err instanceof Error
 						? err.message
@@ -506,7 +552,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 				);
 			}
 		},
-		[queryClient]
+		[queryClient, stopGeneration]
 	);
 
 	// Send a new message
@@ -569,6 +615,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 			setError(null);
 
 			// Create abort controller for this request
+			const requestScope = loadRequestIdRef.current;
 			abortControllerRef.current = new AbortController();
 
 			// Declare these outside try block so they're accessible in catch
@@ -625,6 +672,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					if (!jsonStr || jsonStr === "[DONE]") return;
 
 					try {
+						if (requestScope !== loadRequestIdRef.current) return;
 						const data = JSON.parse(jsonStr);
 
 						switch (data.type) {
@@ -914,12 +962,14 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					);
 				}
 			} finally {
-				clearConversationCaches(conversationIdRef.current);
-				setIsStreaming(false);
-				inFlightSendRef.current = false;
-				abortControllerRef.current = null;
-				activeAssistantMessageIdRef.current = null;
-				activeGenerationIdRef.current = null;
+				if (requestScope === loadRequestIdRef.current) {
+					clearConversationCaches(conversationIdRef.current);
+					setIsStreaming(false);
+					inFlightSendRef.current = false;
+					abortControllerRef.current = null;
+					activeAssistantMessageIdRef.current = null;
+					activeGenerationIdRef.current = null;
+				}
 			}
 
 			return {
@@ -970,6 +1020,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 			setIsStreaming(true);
 			setError(null);
 
+			const requestScope = loadRequestIdRef.current;
 			abortControllerRef.current = new AbortController();
 			let accumulatedContent = "";
 			let realAssistantMessageId = tempAssistantMessageId;
@@ -1015,6 +1066,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					if (!jsonStr || jsonStr === "[DONE]") return;
 
 					try {
+						if (requestScope !== loadRequestIdRef.current) return;
 						const data = JSON.parse(jsonStr);
 
 						switch (data.type) {
@@ -1226,53 +1278,18 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					);
 				}
 			} finally {
-				clearConversationCaches(conversationIdRef.current);
-				setIsStreaming(false);
-				inFlightSendRef.current = false;
-				abortControllerRef.current = null;
-				activeAssistantMessageIdRef.current = null;
-				activeGenerationIdRef.current = null;
+				if (requestScope === loadRequestIdRef.current) {
+					clearConversationCaches(conversationIdRef.current);
+					setIsStreaming(false);
+					inFlightSendRef.current = false;
+					abortControllerRef.current = null;
+					activeAssistantMessageIdRef.current = null;
+					activeGenerationIdRef.current = null;
+				}
 			}
 		},
 		[messages, isStreaming, clearConversationCaches]
 	);
-
-	// Stop ongoing generation
-	const stopGeneration = useCallback(() => {
-		const abortLocalRequest = () => {
-			if (abortControllerRef.current) {
-				abortControllerRef.current.abort();
-				abortControllerRef.current = null;
-			}
-		};
-		const assistantMessageId = activeAssistantMessageIdRef.current;
-		if (
-			assistantMessageId &&
-			!assistantMessageId.startsWith("temp-assistant-")
-		) {
-			void fetch(`/api/messages/${assistantMessageId}/cancel`, {
-				method: "POST",
-				headers: createIdempotencyHeaders("cancel-generation"),
-			}).finally(abortLocalRequest);
-		} else {
-			abortLocalRequest();
-		}
-		inFlightSendRef.current = false;
-		// Mark streaming message as complete
-		setMessages((prev) =>
-			prev.map((msg) =>
-				msg.isStreaming
-					? {
-							...msg,
-							isStreaming: false,
-							isStopped: true,
-							status: "cancelled",
-						}
-					: msg
-			)
-		);
-		setIsStreaming(false);
-	}, []);
 
 	// Edit a user message and regenerate from that point
 	const editAndRegenerate = useCallback(
@@ -1312,6 +1329,8 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
 	// Clear all messages
 	const clearMessages = useCallback(() => {
+		loadRequestIdRef.current += 1;
+		if (abortControllerRef.current) stopGeneration();
 		if (conversationIdRef.current) {
 			clearCachedConversationDetail(conversationIdRef.current);
 			queryClient.removeQueries({
@@ -1324,7 +1343,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 		setError(null);
 		setIsStreaming(false);
 		inFlightSendRef.current = false;
-	}, [queryClient]);
+	}, [queryClient, stopGeneration]);
 
 	return {
 		messages,

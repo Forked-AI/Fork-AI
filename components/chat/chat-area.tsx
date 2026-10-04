@@ -17,6 +17,7 @@ import {
 	type MessageHistoryEntry,
 } from '@/hooks/use-chat'
 import { useConversation, useConversations } from '@/hooks/use-conversations'
+import { useToast } from '@/hooks/use-toast'
 import { useMessageTree } from '@/hooks/use-message-tree'
 import { useSettings } from '@/hooks/use-settings'
 import {
@@ -303,13 +304,37 @@ export function ChatArea() {
 	} = useConversationSkills(conversationId)
 	const { unbindConversationSkill } = useSkillActions(conversationId)
 
+	const { data: conversation } = useConversation(conversationId)
+	const { toast } = useToast()
+	const branchSaveQueue = useRef<Promise<unknown>>(Promise.resolve())
+	const persistBranch = useCallback(
+		(ids: string[]) => {
+			if (!user || !conversationId) return
+			const id = conversationId
+			branchSaveQueue.current = branchSaveQueue.current
+				.catch(() => undefined)
+				.then(() => updateConversation({ id, activeMessageIds: ids }))
+				.catch(() => {
+					toast({
+						title: 'Could not save branch selection',
+						description: 'Please try selecting the branch again.',
+						variant: 'destructive',
+					})
+				})
+		},
+		[conversationId, user, updateConversation, toast]
+	)
 	const {
 		getSiblings,
 		getSiblingIndex,
 		navigateSibling,
 		getActivePath,
 		getAncestorPath,
-	} = useMessageTree(messages)
+	} = useMessageTree(messages, {
+		scopeId: conversationId,
+		savedPath: conversation?.activeMessageIds,
+		onActivePathChange: persistBranch,
+	})
 
 	const displayedMessages = useMemo(() => {
 		if (branchFromMessageId) {
@@ -404,8 +429,6 @@ export function ChatArea() {
 		isStreaming,
 		suppressLoadConversationId: pendingConversationId,
 	})
-
-	const { data: conversation } = useConversation(conversationId)
 
 	const {
 		activeMessageId,
@@ -843,6 +866,9 @@ export function ChatArea() {
 
 		clearQueuedState()
 		setQuoteSelection(null)
+		setQuoteInsertion(null)
+		setContextDraftInsertion(null)
+		setBranchFromMessageId(null)
 		clearSelectedReplyContext()
 	}, [
 		clearQueuedState,
@@ -1167,7 +1193,7 @@ export function ChatArea() {
 
 	return (
 		<main
-			className="relative flex h-full flex-1 flex-col overflow-hidden rounded-l-[29px]"
+			className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-l-[29px]"
 			style={{
 				background: 'var(--chat-background, var(--background))',
 			}}

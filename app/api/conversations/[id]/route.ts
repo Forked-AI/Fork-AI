@@ -19,6 +19,7 @@ const updateConversationSchema = z.object({
 	title: z.string().trim().min(1).max(200).optional(),
 	collectionId: z.string().nullable().optional(),
 	isPinned: z.boolean().optional(),
+	activeMessageIds: z.array(z.string().min(1)).max(1000).optional(),
 });
 
 // GET - Fetch a single conversation with all messages
@@ -220,7 +221,7 @@ export async function PATCH(
 			);
 		}
 
-		const { title, collectionId, isPinned } = result.data;
+		const { title, collectionId, isPinned, activeMessageIds } = result.data;
 
 		// Check conversation ownership
 		const existing = await prisma.conversation.findFirst({
@@ -248,7 +249,40 @@ export async function PATCH(
 			collectionId?: string | null;
 			isPinned?: boolean;
 			pinnedAt?: Date | null;
+			activeMessageIds?: string;
 		} = {};
+
+		if (activeMessageIds !== undefined) {
+			const messages = await prisma.message.findMany({
+				where: { conversationId },
+				select: { id: true, parentMessageId: true },
+				orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+			});
+			const legacy = messages.every(
+				(message) => !message.parentMessageId
+			);
+			const byId = new Map(
+				messages.map((message) => [message.id, message])
+			);
+			const valid =
+				new Set(activeMessageIds).size === activeMessageIds.length &&
+				activeMessageIds.every((id, index) => {
+					const message = byId.get(id);
+					if (!message) return false;
+					return legacy
+						? messages[index]?.id === id
+						: (message.parentMessageId ?? null) ===
+								(activeMessageIds[index - 1] ?? null);
+				});
+			if (!valid)
+				return NextResponse.json(
+					{ error: "Invalid conversation branch" },
+					{ status: 400 }
+				);
+			const serialized = JSON.stringify(activeMessageIds);
+			if (serialized !== existing.activeMessageIds)
+				updateData.activeMessageIds = serialized;
+		}
 
 		if (title !== undefined && title !== existing.title.trim()) {
 			updateData.title = title;

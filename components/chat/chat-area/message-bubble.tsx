@@ -601,7 +601,7 @@ export function MessageBubble({
 			</div>
 
 			{isAssistant && !message.isStreaming && message.content ? (
-				<div className="mt-2 flex items-center justify-start gap-1">
+				<div className="mt-2 flex flex-wrap items-center justify-start gap-1">
 					{message.parentMessageId && onEditParent ? (
 						<button
 							onClick={() => {

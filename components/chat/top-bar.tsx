@@ -68,7 +68,7 @@ export function TopBar({
 	}
 
 	return (
-		<header className="h-16 px-6 flex items-center justify-between sticky top-0 z-20 bg-background border-b border-border/50">
+		<header className="h-16 shrink-0 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-20 bg-background border-b border-border/50">
 			{/* Left - New Chat Button */}
 			<div className="flex items-center gap-2">
 				{onNewChat && (
@@ -77,13 +77,13 @@ export function TopBar({
 						className="group flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-card/50 border border-border/50 rounded-lg hover:border-primary/50 transition-all hover:shadow-[0_0_10px_-3px_var(--primary)]"
 					>
 						<Plus className="w-3.5 h-3.5 transition-transform group-hover:rotate-90" />
-						<span>New Chat</span>
+						<span className="whitespace-nowrap">New Chat</span>
 					</button>
 				)}
 			</div>
 
 			{/* Center - Editable Title */}
-			<div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[40%] w-full flex justify-center">
+			<div className="min-w-0 flex-1 px-2 flex justify-center sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-[40%] sm:w-full">
 				{isEditing ? (
 					<input
 						autoFocus
@@ -110,10 +110,11 @@ export function TopBar({
 			</div>
 
 			{/* Right - Actions */}
-			<div className="flex items-center gap-4">
+			<div className="flex shrink-0 items-center gap-2 sm:gap-4">
 				{onToggleGraph && (
 					<>
 						<button
+							aria-label={showGraphView ? 'Show chat view' : 'Show fork view'}
 							onClick={onToggleGraph}
 							className={`flex items-center gap-2 text-xs font-medium transition-colors uppercase tracking-wider group ${
 								showGraphView
@@ -135,6 +136,7 @@ export function TopBar({
 				{onExport && (
 					<>
 						<button
+							aria-label="Export conversation"
 							onClick={onExport}
 							className="flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors uppercase tracking-wider group hover:text-foreground"
 						>
@@ -145,6 +147,7 @@ export function TopBar({
 					</>
 				)}
 				<button
+					aria-label="Share conversation"
 					onClick={onShare}
 					disabled={!onShare}
 					className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors uppercase tracking-wider group"

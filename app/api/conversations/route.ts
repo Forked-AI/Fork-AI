@@ -112,8 +112,9 @@ export async function GET(request: Request) {
 				? [
 						{ pinnedAt: "desc" as const },
 						{ updatedAt: "desc" as const },
+						{ id: "desc" as const },
 					]
-				: [{ updatedAt: "desc" as const }];
+				: [{ updatedAt: "desc" as const }, { id: "desc" as const }];
 
 		// Fetch conversations with last message preview
 		const [conversations, total] = await Promise.all([

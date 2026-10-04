@@ -449,6 +449,64 @@ describe('useChat', () => {
 		])
 	})
 
+	it('ignores a late conversation response after navigation or a new chat', async () => {
+		let resolveFirst!: (response: Response) => void
+		fetchMock.mockImplementationOnce(
+			() =>
+				new Promise<Response>((resolve) => {
+					resolveFirst = resolve
+				})
+		)
+		fetchMock.mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({
+					conversation: createConversationDetail({ id: 'newer' }),
+				})
+			)
+		)
+		const { result } = renderUseChat()
+		let pending!: Promise<void>
+		act(() => {
+			pending = result.current.loadConversation('older')
+		})
+		await act(async () => {
+			await result.current.loadConversation('newer')
+		})
+		await act(async () => {
+			resolveFirst(
+				new Response(
+					JSON.stringify({
+						conversation: createConversationDetail({ id: 'older' }),
+					})
+				)
+			)
+			await pending
+		})
+		expect(result.current.conversationId).toBe('newer')
+		fetchMock.mockImplementationOnce(
+			() =>
+				new Promise<Response>((resolve) => {
+					resolveFirst = resolve
+				})
+		)
+		act(() => {
+			pending = result.current.loadConversation('another')
+		})
+		act(() => result.current.clearMessages())
+		await act(async () => {
+			resolveFirst(
+				new Response(
+					JSON.stringify({
+						conversation: createConversationDetail({ id: 'another' }),
+					})
+				)
+			)
+			await pending
+		})
+		expect(result.current.conversationId).toBeNull()
+		expect(result.current.messages).toEqual([])
+	})
+
 	it('loads cached conversation detail without calling the API', async () => {
 		const cachedConversation = createConversationDetail({
 			id: 'conversation-cached',

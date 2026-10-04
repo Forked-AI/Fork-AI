@@ -2,7 +2,7 @@
 
 import { CollectionsModal } from '@/components/chat/collections-modal'
 import { ForkPlaygroundModal } from '@/components/chat/fork-playground-modal'
-import { PlaceholderModal } from '@/components/chat/placeholder-modal'
+import { HistoryDialog } from '@/components/chat/history-dialog'
 import { SearchModal } from '@/components/chat/search-modal'
 import { SelectiveShareModal } from '@/components/chat/selective-share-modal'
 import { SettingsModal } from '@/components/chat/settings-modal'
@@ -16,7 +16,6 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { History } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 import type { ShareDialogState } from './use-sidebar-conversation-actions'
 
@@ -83,14 +82,11 @@ export function SidebarDialogs({
 					onCompactModeChange(compact)
 				}}
 			/>
-			<PlaceholderModal
+			<HistoryDialog
 				open={libraryModal === 'history'}
 				onOpenChange={(open) => {
 					onLibraryModalChange(open ? 'history' : null)
 				}}
-				title="History"
-				description="View your conversation history"
-				icon={History}
 			/>
 			<CollectionsModal
 				open={libraryModal === 'collections'}

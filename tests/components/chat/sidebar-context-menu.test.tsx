@@ -192,17 +192,14 @@ vi.mock('@/components/chat/collections-modal', () => ({
 		) : null,
 }))
 
-vi.mock('@/components/chat/placeholder-modal', () => ({
-	PlaceholderModal: (props: {
+vi.mock('@/components/chat/history-dialog', () => ({
+	HistoryDialog: (props: {
 		open: boolean
-		title: string
 		onOpenChange: (open: boolean) => void
 	}) =>
 		props.open ? (
-			<div data-testid={`${props.title.toLowerCase()}-modal`}>
-				<button onClick={() => props.onOpenChange(false)}>
-					Close {props.title}
-				</button>
+			<div data-testid="history-modal">
+				<button onClick={() => props.onOpenChange(false)}>Close History</button>
 			</div>
 		) : null,
 }))

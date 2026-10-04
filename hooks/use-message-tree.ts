@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Message } from "./use-chat";
 
 export interface MessageTreeReturn {
@@ -18,12 +18,27 @@ export interface MessageTreeReturn {
 	getAncestorPath: (messages: Message[], branchFromId: string) => Message[];
 }
 
-export function useMessageTree(messages: Message[]): MessageTreeReturn {
+interface MessageTreeOptions {
+	scopeId?: string | null;
+	savedPath?: string | null;
+	onActivePathChange?: (ids: string[]) => void;
+}
+
+export function useMessageTree(
+	messages: Message[],
+	options: MessageTreeOptions = {}
+): MessageTreeReturn {
 	// Track which sibling is active at each branch point
 	// Key: parentMessageId (null for root), Value: active child message id
-	const [activeMessageIds, setActiveMessageIds] = useState<
-		Map<string | null, string>
-	>(new Map());
+	const [selection, setSelection] = useState<{
+		scopeId: string | null | undefined;
+		savedPath: string | null | undefined;
+		ids: Map<string | null, string>;
+	}>(() => ({
+		scopeId: options.scopeId,
+		savedPath: options.savedPath,
+		ids: new Map(),
+	}));
 
 	// Build sibling map: group messages by parentMessageId
 	// Memoized for performance
@@ -75,6 +90,84 @@ export function useMessageTree(messages: Message[]): MessageTreeReturn {
 		return map;
 	}, [messages]);
 
+	const restoredSelection = useMemo(() => {
+		const restored = new Map<string | null, string>();
+		try {
+			const path: unknown = JSON.parse(options.savedPath ?? "null");
+			if (Array.isArray(path)) {
+				let parentId: string | null = null;
+				for (const id of path) {
+					if (
+						typeof id !== "string" ||
+						!siblingsMap
+							.get(parentId)
+							?.some((message) => message.id === id)
+					)
+						break;
+					restored.set(parentId, id);
+					parentId = id;
+				}
+			}
+		} catch {
+			/* Legacy or malformed selections fall back to the latest branch. */
+		}
+		return restored;
+	}, [options.savedPath, siblingsMap]);
+	const activeMessageIds =
+		selection.scopeId === options.scopeId &&
+		selection.savedPath === options.savedPath &&
+		selection.ids.size > 0
+			? selection.ids
+			: restoredSelection;
+
+	const streamedBranch = useRef<{
+		scopeId: MessageTreeOptions["scopeId"];
+		id: string;
+	} | null>(null);
+	useEffect(() => {
+		const leaf = messages.at(-1);
+		if (!leaf) return;
+		const streaming = messages.some((message) => message.isStreaming);
+		if (
+			!streaming &&
+			(streamedBranch.current?.scopeId !== options.scopeId ||
+				streamedBranch.current?.id !== leaf.id)
+		)
+			return;
+		const path: Message[] = [];
+		const byId = new Map(messages.map((message) => [message.id, message]));
+		let current: Message | undefined = leaf;
+		while (current && !path.some((message) => message.id === current?.id)) {
+			path.unshift(current);
+			current = current.parentMessageId
+				? byId.get(current.parentMessageId)
+				: undefined;
+		}
+		if (streaming) {
+			streamedBranch.current = { scopeId: options.scopeId, id: leaf.id };
+			const ids = new Map<string | null, string>(
+				path.map((message, index) => [
+					path[index - 1]?.id ?? null,
+					message.id,
+				])
+			);
+			setSelection({
+				scopeId: options.scopeId,
+				savedPath: options.savedPath,
+				ids,
+			});
+		} else {
+			streamedBranch.current = null;
+			if (path.every((message) => !message.id.startsWith("temp-")))
+				options.onActivePathChange?.(path.map((message) => message.id));
+		}
+	}, [
+		messages,
+		options.scopeId,
+		options.savedPath,
+		options.onActivePathChange,
+	]);
+
 	// Get siblings for a message
 	const getSiblings = useCallback(
 		(message: Message): Message[] => {
@@ -112,13 +205,27 @@ export function useMessageTree(messages: Message[]): MessageTreeReturn {
 			const newActiveMessage = siblings[newIndex];
 			const parentId = message.parentMessageId ?? null;
 
-			setActiveMessageIds((prev) => {
-				const next = new Map(prev);
-				next.set(parentId, newActiveMessage.id);
-				return next;
+			const next = new Map(activeMessageIds);
+			next.set(parentId, newActiveMessage.id);
+			setSelection({
+				scopeId: options.scopeId,
+				savedPath: options.savedPath,
+				ids: next,
 			});
+			const path: string[] = [];
+			let parent: string | null = null;
+			while (true) {
+				const children: Message[] = siblingsMap.get(parent) ?? [];
+				const child: Message | undefined =
+					children.find((item) => item.id === next.get(parent)) ??
+					children[children.length - 1];
+				if (!child || path.includes(child.id)) break;
+				path.push(child.id);
+				parent = child.id;
+			}
+			options.onActivePathChange?.(path);
 		},
-		[getSiblings]
+		[getSiblings, activeMessageIds, options, siblingsMap]
 	);
 
 	// Get the active path from root to the deepest active message
