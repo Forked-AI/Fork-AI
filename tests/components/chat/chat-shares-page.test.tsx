@@ -26,7 +26,9 @@ vi.mock('@/hooks/use-toast', () => ({
 
 describe('ChatSharesPage', () => {
 	beforeEach(() => {
-		vi.spyOn(Date, 'now').mockReturnValue(new Date('2026-04-08T12:00:00.000Z').getTime())
+		vi.spyOn(Date, 'now').mockReturnValue(
+			new Date('2026-04-08T12:00:00.000Z').getTime()
+		)
 		toast.mockReset()
 		fetchMock.mockReset()
 		clipboardWriteText.mockReset()
@@ -54,10 +56,9 @@ describe('ChatSharesPage', () => {
 		render(<ChatSharesPage />)
 
 		expect(await screen.findByText('No active shares yet')).toBeInTheDocument()
-		expect(screen.getByRole('link', { name: 'Open a conversation' })).toHaveAttribute(
-			'href',
-			'/chat'
-		)
+		expect(
+			screen.getByRole('link', { name: 'Open a conversation' })
+		).toHaveAttribute('href', '/chat')
 	})
 
 	it('renders share cards and supports copy, open, and revoke actions', async () => {
@@ -120,7 +121,9 @@ describe('ChatSharesPage', () => {
 			within(activeCard).getByRole('link', { name: 'Open public page' })
 		).toHaveAttribute('href', 'https://fork.ai/share/token-active')
 
-		await user.click(within(activeCard).getByRole('button', { name: 'Copy link' }))
+		await user.click(
+			within(activeCard).getByRole('button', { name: 'Copy link' })
+		)
 
 		await waitFor(() => {
 			expect(toast).toHaveBeenCalledWith({
@@ -128,12 +131,18 @@ describe('ChatSharesPage', () => {
 				description: 'The public share URL is ready to paste.',
 			})
 		})
-		expect(within(activeCard).getByRole('button', { name: 'Copied' })).toBeInTheDocument()
+		expect(
+			within(activeCard).getByRole('button', { name: 'Copied' })
+		).toBeInTheDocument()
 
-		await user.click(within(expiredCard).getByRole('button', { name: 'Revoke' }))
+		await user.click(
+			within(expiredCard).getByRole('button', { name: 'Revoke' })
+		)
 
 		await waitFor(() => {
-			expect(screen.queryByTestId('share-card-token-expired')).not.toBeInTheDocument()
+			expect(
+				screen.queryByTestId('share-card-token-expired')
+			).not.toBeInTheDocument()
 		})
 		expect(fetchMock).toHaveBeenLastCalledWith('/api/share/token-expired', {
 			method: 'DELETE',

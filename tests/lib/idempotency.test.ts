@@ -97,8 +97,9 @@ describe("idempotency helper", () => {
 
 			const unique = where.scope_actorKey_key;
 			return (
-				records.get(uniqueKey(unique.scope, unique.actorKey, unique.key)) ??
-				null
+				records.get(
+					uniqueKey(unique.scope, unique.actorKey, unique.key)
+				) ?? null
 			);
 		});
 

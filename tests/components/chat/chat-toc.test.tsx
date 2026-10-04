@@ -6,22 +6,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('framer-motion', async () => {
 	const React = await import('react')
 
-	const MotionDiv = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-		({ children, ...props }, ref) => {
-			const motionProps = props as Record<string, unknown>
-			delete motionProps.initial
-			delete motionProps.animate
-			delete motionProps.exit
-			delete motionProps.transition
-			delete motionProps.layout
+	const MotionDiv = React.forwardRef<
+		HTMLDivElement,
+		React.HTMLAttributes<HTMLDivElement>
+	>(({ children, ...props }, ref) => {
+		const motionProps = props as Record<string, unknown>
+		delete motionProps.initial
+		delete motionProps.animate
+		delete motionProps.exit
+		delete motionProps.transition
+		delete motionProps.layout
 
-			return (
-				<div ref={ref} {...motionProps}>
-					{children}
-				</div>
-			)
-		}
-	)
+		return (
+			<div ref={ref} {...motionProps}>
+				{children}
+			</div>
+		)
+	})
 	MotionDiv.displayName = 'MotionDiv'
 
 	const MotionButton = React.forwardRef<
@@ -44,7 +45,9 @@ vi.mock('framer-motion', async () => {
 	MotionButton.displayName = 'MotionButton'
 
 	return {
-		AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+		AnimatePresence: ({ children }: { children: React.ReactNode }) => (
+			<>{children}</>
+		),
 		motion: {
 			div: MotionDiv,
 			button: MotionButton,

@@ -105,7 +105,9 @@ export function useSidebarConversationActions({
 		null
 	);
 	const [shareLoadingId, setShareLoadingId] = useState<string | null>(null);
-	const [contextLoadingId, setContextLoadingId] = useState<string | null>(null);
+	const [contextLoadingId, setContextLoadingId] = useState<string | null>(
+		null
+	);
 	const [openConversationMenu, setOpenConversationMenu] = useState<{
 		id: string;
 		surface: ConversationMenuSurface;
@@ -387,7 +389,8 @@ export function useSidebarConversationActions({
 
 				const title = conversationDetail.title ?? conversation.title;
 				const contextLines = sourceMessages.map((message) => {
-					const role = message.role === "assistant" ? "Assistant" : "User";
+					const role =
+						message.role === "assistant" ? "Assistant" : "User";
 					return `> ${role}: ${message.content.replace(/\s+/g, " ").trim()}`;
 				});
 				const draftText = [
@@ -464,7 +467,8 @@ export function useSidebarConversationActions({
 					contextLoadingId === conversation.id ? "animate-spin" : "",
 				onSelect: () => handleStartContextChat(conversation),
 				disabled:
-					conversation.messageCount === 0 || contextLoadingId !== null,
+					conversation.messageCount === 0 ||
+					contextLoadingId !== null,
 			},
 			{
 				type: "submenu",

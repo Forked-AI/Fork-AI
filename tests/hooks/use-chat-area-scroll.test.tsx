@@ -40,11 +40,8 @@ function setScrollMetrics(
 }
 
 function ScrollHarness({ messages }: { messages: Message[] }) {
-	const {
-		messagesContainerRef,
-		messagesEndRef,
-		showScrollButton,
-	} = useChatAreaScroll(messages)
+	const { messagesContainerRef, messagesEndRef, showScrollButton } =
+		useChatAreaScroll(messages)
 
 	return (
 		<div>
@@ -130,7 +127,9 @@ describe('useChatAreaScroll', () => {
 		fireEvent.scroll(container)
 
 		scrollIntoViewMock.mockClear()
-		rerender(<ScrollHarness messages={[createMessage('1'), createMessage('2')]} />)
+		rerender(
+			<ScrollHarness messages={[createMessage('1'), createMessage('2')]} />
+		)
 
 		await waitFor(() => {
 			expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' })
@@ -159,7 +158,9 @@ describe('useChatAreaScroll', () => {
 		})
 
 		scrollIntoViewMock.mockClear()
-		rerender(<ScrollHarness messages={[createMessage('1'), createMessage('2')]} />)
+		rerender(
+			<ScrollHarness messages={[createMessage('1'), createMessage('2')]} />
+		)
 
 		await waitFor(() => {
 			expect(scrollIntoViewMock).not.toHaveBeenCalled()
@@ -207,7 +208,9 @@ describe('useChatAreaScroll', () => {
 		const addEventListenerSpy = vi.spyOn(container, 'addEventListener')
 		const removeEventListenerSpy = vi.spyOn(container, 'removeEventListener')
 
-		rerender(<ScrollHarness messages={[createMessage('1'), createMessage('2')]} />)
+		rerender(
+			<ScrollHarness messages={[createMessage('1'), createMessage('2')]} />
+		)
 		rerender(
 			<ScrollHarness
 				messages={[createMessage('1'), createMessage('2'), createMessage('3')]}

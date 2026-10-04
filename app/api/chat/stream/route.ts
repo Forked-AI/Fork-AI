@@ -335,19 +335,23 @@ export async function POST(request: Request) {
 			attachments,
 			ragFileIds,
 		});
-		const modelSelection = selectModelProvider(model, {}, {
-			autoRouting: {
-				message,
-				hasImageAttachments:
-					attachmentRoutingHints.hasImageAttachments,
-				hasDocumentAttachments:
-					attachmentRoutingHints.hasDocumentAttachments,
-				hasRagContext: (ragFileIds?.length ?? 0) > 0,
-				enabledTools: enabledTools ?? [],
-				activeSkillCount: activeSkills?.length ?? 0,
-				isGuest,
-			},
-		});
+		const modelSelection = selectModelProvider(
+			model,
+			{},
+			{
+				autoRouting: {
+					message,
+					hasImageAttachments:
+						attachmentRoutingHints.hasImageAttachments,
+					hasDocumentAttachments:
+						attachmentRoutingHints.hasDocumentAttachments,
+					hasRagContext: (ragFileIds?.length ?? 0) > 0,
+					enabledTools: enabledTools ?? [],
+					activeSkillCount: activeSkills?.length ?? 0,
+					isGuest,
+				},
+			}
+		);
 		if (!modelSelection) {
 			return NextResponse.json(
 				{

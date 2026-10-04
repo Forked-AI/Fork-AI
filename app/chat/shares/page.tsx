@@ -4,7 +4,8 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
 	title: 'Shared Links | Fork.AI',
-	description: 'Manage active shared conversation links, view their status, and revoke access.',
+	description:
+		'Manage active shared conversation links, view their status, and revoke access.',
 }
 
 export default function ChatSharesRoute() {

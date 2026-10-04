@@ -730,9 +730,7 @@ describe('Sidebar context menus', () => {
 		])
 		expect(storedDraft.text).toContain('Context source: Project plan')
 		expect(storedDraft.text).toContain('> User: What is the launch plan?')
-		expect(storedDraft.text).toContain(
-			'> Assistant: Ship it in three phases.'
-		)
+		expect(storedDraft.text).toContain('> Assistant: Ship it in three phases.')
 	})
 
 	it('opens a chat from the context menu', async () => {
@@ -757,7 +755,9 @@ describe('Sidebar context menus', () => {
 
 		renderSidebar()
 
-		const projectRow = screen.getByText('Project plan').closest('[role="button"]')
+		const projectRow = screen
+			.getByText('Project plan')
+			.closest('[role="button"]')
 		expect(projectRow).toBeTruthy()
 		expect(projectRow?.className).toContain('bg-sidebar-accent/50')
 
@@ -789,7 +789,9 @@ describe('Sidebar context menus', () => {
 
 		renderSidebar()
 
-		const projectRow = screen.getByText('Project plan').closest('[role="button"]')
+		const projectRow = screen
+			.getByText('Project plan')
+			.closest('[role="button"]')
 		expect(projectRow?.className).toContain('bg-sidebar-accent/50')
 
 		await user.click(screen.getByRole('button', { name: 'History' }))
@@ -810,9 +812,9 @@ describe('Sidebar context menus', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Branches' }))
 		expect(screen.getByTestId('fork-playground-modal')).toBeInTheDocument()
-		expect(screen.getByRole('button', { name: 'Branches' }).className).toContain(
-			'bg-primary/10'
-		)
+		expect(
+			screen.getByRole('button', { name: 'Branches' }).className
+		).toContain('bg-primary/10')
 		await user.click(screen.getByRole('button', { name: 'Close branches' }))
 
 		expect(screen.getByRole('button', { name: 'Shares' })).not.toHaveAttribute(

@@ -738,7 +738,9 @@ export default function GraphMap({
 					.filter(([id, pos]) => {
 						const currentNode = getCurrentNode(id)
 
-						return !currentNode || currentNode.x !== pos.x || currentNode.y !== pos.y
+						return (
+							!currentNode || currentNode.x !== pos.x || currentNode.y !== pos.y
+						)
 					})
 					.map(([id, pos]) => ({
 						id,
@@ -859,7 +861,9 @@ export default function GraphMap({
 			.filter(([id, pos]) => {
 				const currentNode = currentGraph.nodes.find((node) => node.id === id)
 
-				return !currentNode || currentNode.x !== pos.x || currentNode.y !== pos.y
+				return (
+					!currentNode || currentNode.x !== pos.x || currentNode.y !== pos.y
+				)
 			})
 			.map(([id, pos]) => ({
 				id,
@@ -944,16 +948,21 @@ export default function GraphMap({
 			<div className="absolute top-4 left-4 z-30 bg-background/50 backdrop-blur-md border border-white/10 rounded-xl p-4 text-xs space-y-3 shadow-2xl">
 				<div className="flex items-center gap-3">
 					<div className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-white to-gray-200 border border-white/40 shadow-[0_0_8px_rgba(255,255,255,0.3)]" />
-					<span className="text-foreground/90 font-medium tracking-wide">User message</span>
+					<span className="text-foreground/90 font-medium tracking-wide">
+						User message
+					</span>
 				</div>
 				<div className="flex items-center gap-3">
 					<div className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-accent to-accent/80 border border-accent/40 shadow-[0_0_8px_rgba(139,92,246,0.3)]" />
-					<span className="text-foreground/90 font-medium tracking-wide">AI response</span>
+					<span className="text-foreground/90 font-medium tracking-wide">
+						AI response
+					</span>
 				</div>
 				<div className="flex items-center gap-3">
-					<div className="relative w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border border-amber-300/40 shadow-[0_0_8px_rgba(251,191,36,0.3)]">
-					</div>
-					<span className="text-foreground/90 font-medium tracking-wide">Branch point</span>
+					<div className="relative w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border border-amber-300/40 shadow-[0_0_8px_rgba(251,191,36,0.3)]"></div>
+					<span className="text-foreground/90 font-medium tracking-wide">
+						Branch point
+					</span>
 				</div>
 			</div>
 
@@ -1053,7 +1062,11 @@ export default function GraphMap({
 										strokeWidth={isHighlighted ? 4 : 2}
 										fill="none"
 										opacity={isHighlighted ? 1 : 0.3}
-										style={{ transition: draggingNodeId ? 'none' : 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }}
+										style={{
+											transition: draggingNodeId
+												? 'none'
+												: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+										}}
 										markerEnd={
 											isHighlighted
 												? 'url(#arrowhead-highlight)'
@@ -1168,7 +1181,8 @@ export default function GraphMap({
 							data-node-role={node.role}
 							className={cn(
 								'absolute -translate-x-1/2 -translate-y-1/2 rounded-full cursor-pointer group transition-all duration-500 ease-out',
-								isSelected && 'ring-[3px] ring-white/80 scale-125 z-20 shadow-[0_0_20px_rgba(255,255,255,0.4)]',
+								isSelected &&
+									'ring-[3px] ring-white/80 scale-125 z-20 shadow-[0_0_20px_rgba(255,255,255,0.4)]',
 								isTarget && 'ring-[6px] ring-accent scale-110 z-20',
 								!isSelected && !isTarget && 'z-10 hover:scale-[1.15]',
 								isDimmed ? 'opacity-10 scale-50' : 'opacity-100',

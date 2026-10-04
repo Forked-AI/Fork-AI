@@ -50,7 +50,9 @@ function isSimplePrompt(message: string) {
 
 function isReasoningPrompt(message: string) {
 	const normalized = normalizePrompt(message);
-	return normalized.length > 1200 || REASONING_PROMPT_PATTERN.test(normalized);
+	return (
+		normalized.length > 1200 || REASONING_PROMPT_PATTERN.test(normalized)
+	);
 }
 
 function isCodePrompt(message: string) {

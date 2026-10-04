@@ -22,7 +22,9 @@ export interface Conversation {
 	updatedAt: string;
 }
 
-function invalidateCollectionRelatedQueries(queryClient: ReturnType<typeof useQueryClient>) {
+function invalidateCollectionRelatedQueries(
+	queryClient: ReturnType<typeof useQueryClient>
+) {
 	queryClient.invalidateQueries({ queryKey: ["collections"] });
 	queryClient.invalidateQueries({ queryKey: ["conversations"] });
 }

@@ -1,7 +1,4 @@
-import {
-	ChatUIProvider,
-	useChatUI,
-} from '@/components/chat/chat-ui-provider'
+import { ChatUIProvider, useChatUI } from '@/components/chat/chat-ui-provider'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
@@ -16,9 +13,7 @@ function Consumer() {
 
 	return (
 		<div>
-			<div data-testid="settings-state">
-				{settingsOpen ? 'open' : 'closed'}
-			</div>
+			<div data-testid="settings-state">{settingsOpen ? 'open' : 'closed'}</div>
 			<div data-testid="generating-ids">
 				{Array.from(generatingTitleIds).join(',')}
 			</div>

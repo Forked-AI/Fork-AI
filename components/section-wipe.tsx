@@ -20,34 +20,45 @@ interface SectionWipeProps {
  * the preceding section is about to leave the viewport.
  * Inspired by taiko.xyz's gradient wave wipe transitions.
  */
-export function SectionWipe({ id, fromColor = 'rgba(15,15,20,0.95)', toColor = 'rgba(5,5,10,0)' }: SectionWipeProps) {
+export function SectionWipe({
+	id,
+	fromColor = 'rgba(15,15,20,0.95)',
+	toColor = 'rgba(5,5,10,0)',
+}: SectionWipeProps) {
 	const curtainRef = useRef<HTMLDivElement>(null)
 
-	useGSAP(() => {
-		const curtain = curtainRef.current
-		if (!curtain) return
+	useGSAP(
+		() => {
+			const curtain = curtainRef.current
+			if (!curtain) return
 
-		const tl = gsap.timeline({
-			scrollTrigger: {
-				trigger: curtain,
-				start: 'top 90%',
-				end: 'bottom 20%',
-				scrub: 0.8,
-			},
-		})
+			const tl = gsap.timeline({
+				scrollTrigger: {
+					trigger: curtain,
+					start: 'top 90%',
+					end: 'bottom 20%',
+					scrub: 0.8,
+				},
+			})
 
-		tl
-			.fromTo(
+			tl.fromTo(
 				curtain,
 				{ scaleY: 0, transformOrigin: 'top center', opacity: 1 },
 				{ scaleY: 1, duration: 0.5, ease: 'power2.inOut' }
-			)
-			.to(
+			).to(
 				curtain,
-				{ scaleY: 0, transformOrigin: 'bottom center', opacity: 0, duration: 0.5, ease: 'power2.inOut' },
+				{
+					scaleY: 0,
+					transformOrigin: 'bottom center',
+					opacity: 0,
+					duration: 0.5,
+					ease: 'power2.inOut',
+				},
 				'>'
 			)
-	}, { scope: curtainRef })
+		},
+		{ scope: curtainRef }
+	)
 
 	return (
 		<div

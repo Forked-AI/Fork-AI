@@ -34,7 +34,8 @@ function ProviderIcon({
 	provider: string
 	size?: 'sm' | 'md' | 'lg'
 }) {
-	const dim = size === 'lg' ? 'w-12 h-12' : size === 'sm' ? 'w-8 h-8' : 'w-10 h-10'
+	const dim =
+		size === 'lg' ? 'w-12 h-12' : size === 'sm' ? 'w-8 h-8' : 'w-10 h-10'
 	const imgSize = size === 'lg' ? 48 : size === 'sm' ? 32 : 40
 
 	if (provider.toLowerCase() === 'mistral') {
@@ -387,7 +388,10 @@ export function ModelsModal({
 					<DialogContent className="max-w-2xl bg-popover border-primary/30">
 						<DialogHeader>
 							<DialogTitle className="text-2xl font-semibold flex items-center gap-3">
-								<ProviderIcon provider={selectedModelDetails.provider} size="lg" />
+								<ProviderIcon
+									provider={selectedModelDetails.provider}
+									size="lg"
+								/>
 								<div>
 									<div className="flex items-center gap-2">
 										<span>{selectedModelDetails.name}</span>

@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { authClient } from '@/lib/auth-client'
-import { buildPreservedNextQuery, resolveAuthCallbackPath } from '@/lib/auth-redirect'
+import {
+	buildPreservedNextQuery,
+	resolveAuthCallbackPath,
+} from '@/lib/auth-redirect'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -30,7 +33,12 @@ export default function LoginPage() {
 		setIsLoading(true)
 		setError('')
 		try {
-			await authClient.signIn.email({ email, password, rememberMe, callbackURL })
+			await authClient.signIn.email({
+				email,
+				password,
+				rememberMe,
+				callbackURL,
+			})
 			// Redirect will be handled by Better Auth
 		} catch (err) {
 			setError('Invalid email or password')
@@ -179,7 +187,7 @@ export default function LoginPage() {
 
 							<motion.div variants={itemVariants} className="mt-6 text-center">
 								<p className="text-muted-foreground">
-									Don't have an account?{' '}
+									Don&apos;t have an account?{' '}
 									<Link
 										href={`/signup${preservedNextQuery}`}
 										className="text-white hover:underline font-medium transition-colors"

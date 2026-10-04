@@ -384,15 +384,15 @@ describe('useChat', () => {
 			await result.current.regenerate('assistant-1')
 		})
 
-		expect(fetchMock.mock.calls[0][0]).toBe(
-			'/api/messages/assistant-1/retry'
-		)
+		expect(fetchMock.mock.calls[0][0]).toBe('/api/messages/assistant-1/retry')
 		const request = JSON.parse(fetchMock.mock.calls[0][1].body as string)
 		expect(request).toMatchObject({
 			model: 'mistral-large',
 		})
 		expect(request.message).toBeUndefined()
-		expect(result.current.messages.filter((msg) => msg.role === 'user')).toHaveLength(1)
+		expect(
+			result.current.messages.filter((msg) => msg.role === 'user')
+		).toHaveLength(1)
 	})
 
 	it('editAndRegenerate keeps edits as sibling branches', async () => {

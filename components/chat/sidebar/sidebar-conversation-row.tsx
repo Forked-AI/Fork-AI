@@ -1,6 +1,9 @@
 'use client'
 
-import { renderMenuActions, type MenuAction } from '@/components/chat/menu-action-renderer'
+import {
+	renderMenuActions,
+	type MenuAction,
+} from '@/components/chat/menu-action-renderer'
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -19,7 +22,8 @@ import type { ConversationMenuSurface } from './use-sidebar-conversation-actions
 const MENU_CONTENT_CLASSNAME = 'bg-popover border-border/50 w-56'
 const MENU_STYLES = {
 	itemClassName: 'text-white hover:bg-white/10',
-	destructiveItemClassName: 'text-red-400 hover:bg-red-500/10 hover:text-red-400',
+	destructiveItemClassName:
+		'text-red-400 hover:bg-red-500/10 hover:text-red-400',
 	submenuContentClassName: 'bg-popover border-border/50',
 }
 

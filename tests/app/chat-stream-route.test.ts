@@ -759,9 +759,8 @@ describe("/api/chat/stream route", () => {
 				expect.objectContaining({
 					type: "error",
 					errorCode: "UNSAFE_MARKDOWN_OUTPUT",
-					replacementContent: expect.stringContaining(
-						"unsafe markdown"
-					),
+					replacementContent:
+						expect.stringContaining("unsafe markdown"),
 				}),
 			])
 		);

@@ -14,11 +14,15 @@ vi.mock('@/components/chat/theme-applier', () => ({
 }))
 
 vi.mock('@/components/theme-provider', () => ({
-	ThemeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+	ThemeProvider: ({ children }: { children: React.ReactNode }) => (
+		<>{children}</>
+	),
 }))
 
 vi.mock('@/contexts/auth-context', () => ({
-	AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+	AuthProvider: ({ children }: { children: React.ReactNode }) => (
+		<>{children}</>
+	),
 }))
 
 vi.mock('@/components/site-header', () => ({
@@ -51,7 +55,10 @@ describe('Providers', () => {
 		expect(screen.queryByTestId('site-header')).not.toBeInTheDocument()
 		expect(screen.queryByTestId('sticky-footer')).not.toBeInTheDocument()
 		expect(screen.queryByTestId('scroll-indicator')).not.toBeInTheDocument()
-		expect(container.querySelector('main')).not.toHaveClass('min-h-screen', 'pb-96')
+		expect(container.querySelector('main')).not.toHaveClass(
+			'min-h-screen',
+			'pb-96'
+		)
 	})
 
 	it('keeps the normal landing-page chrome intact', () => {
@@ -79,6 +86,9 @@ describe('Providers', () => {
 		expect(screen.queryByTestId('site-header')).not.toBeInTheDocument()
 		expect(screen.queryByTestId('sticky-footer')).not.toBeInTheDocument()
 		expect(screen.queryByTestId('scroll-indicator')).not.toBeInTheDocument()
-		expect(container.querySelector('main')).not.toHaveClass('min-h-screen', 'pb-96')
+		expect(container.querySelector('main')).not.toHaveClass(
+			'min-h-screen',
+			'pb-96'
+		)
 	})
 })

@@ -59,9 +59,7 @@ export function CollectionsModal({
 							<Button
 								variant="ghost"
 								size="sm"
-								onClick={() =>
-									controller.setIsExpanded(!controller.isExpanded)
-								}
+								onClick={() => controller.setIsExpanded(!controller.isExpanded)}
 								className="h-8 w-8 p-0 hover:bg-white/10"
 							>
 								{controller.isExpanded ? (

@@ -70,7 +70,9 @@ function renderMenuActionIcon(
 
 	return (
 		<Icon
-			className={[baseClassName, action.iconClassName].filter(Boolean).join(' ')}
+			className={[baseClassName, action.iconClassName]
+				.filter(Boolean)
+				.join(' ')}
 			style={action.iconStyle}
 		/>
 	)
@@ -87,7 +89,9 @@ export function renderMenuActions(
 				return (
 					<DropdownMenuSeparator
 						key={action.key}
-						className={action.className ?? styles.separatorClassName ?? 'bg-white/10'}
+						className={
+							action.className ?? styles.separatorClassName ?? 'bg-white/10'
+						}
 					/>
 				)
 			}
@@ -95,7 +99,9 @@ export function renderMenuActions(
 			return (
 				<ContextMenuSeparator
 					key={action.key}
-					className={action.className ?? styles.separatorClassName ?? 'bg-white/10'}
+					className={
+						action.className ?? styles.separatorClassName ?? 'bg-white/10'
+					}
 				/>
 			)
 		}
@@ -117,7 +123,9 @@ export function renderMenuActions(
 							{triggerContent}
 						</DropdownMenuSubTrigger>
 						<DropdownMenuSubContent
-							className={action.contentClassName ?? styles.submenuContentClassName}
+							className={
+								action.contentClassName ?? styles.submenuContentClassName
+							}
 						>
 							{renderMenuActions(renderer, action.items, styles)}
 						</DropdownMenuSubContent>
@@ -133,7 +141,9 @@ export function renderMenuActions(
 						{triggerContent}
 					</ContextMenuSubTrigger>
 					<ContextMenuSubContent
-						className={action.contentClassName ?? styles.submenuContentClassName}
+						className={
+							action.contentClassName ?? styles.submenuContentClassName
+						}
 					>
 						{renderMenuActions(renderer, action.items, styles)}
 					</ContextMenuSubContent>

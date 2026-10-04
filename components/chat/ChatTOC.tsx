@@ -314,7 +314,9 @@ export const ChatTOC = memo(function ChatTOC({
 								const isUser = message.role === 'user'
 								const isActive = activeMessageId === message.id
 								const isSelected = selectedMessageIds.has(message.id)
-								const previewData = resolvedPreviewDataByMessageId.get(message.id)
+								const previewData = resolvedPreviewDataByMessageId.get(
+									message.id
+								)
 								const timestamp = previewData?.timestampLabel
 
 								return (

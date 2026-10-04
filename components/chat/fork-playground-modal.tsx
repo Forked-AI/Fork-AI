@@ -2,7 +2,13 @@
 
 import { ChatModalShell } from '@/components/chat/chat-modal-shell'
 import { Button } from '@/components/ui/button'
-import { GitBranch, Loader2, MessageSquare, Network, XCircle } from 'lucide-react'
+import {
+	GitBranch,
+	Loader2,
+	MessageSquare,
+	Network,
+	XCircle,
+} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 interface ForkPlaygroundModalProps {
@@ -94,34 +100,34 @@ export function ForkPlaygroundModal({
 
 	const stats = useMemo(() => {
 		if (!payload) {
-				return {
-					messageCount: 0,
-					forkPathCount: 0,
-					branchingPointCount: 0,
-					branchingMessages: [] as TreeMessage[],
-				}
+			return {
+				messageCount: 0,
+				forkPathCount: 0,
+				branchingPointCount: 0,
+				branchingMessages: [] as TreeMessage[],
+			}
 		}
 
 		const messageById = new Map(
 			payload.messages.map((message) => [message.id, message])
 		)
-			const branchingEntries = Object.entries(payload.tree).filter(
-				([, childIds]) => childIds.length > 1
-			)
-			const branchingParentIds = branchingEntries
-				.map(([parentId]) => parentId)
-				.filter((parentId) => parentId !== 'null')
+		const branchingEntries = Object.entries(payload.tree).filter(
+			([, childIds]) => childIds.length > 1
+		)
+		const branchingParentIds = branchingEntries
+			.map(([parentId]) => parentId)
+			.filter((parentId) => parentId !== 'null')
 
-			return {
-				messageCount: payload.messages.length,
-				forkPathCount: branchingEntries.reduce(
-					(total, [, childIds]) => total + childIds.length,
-					0
-				),
-				branchingPointCount: branchingEntries.length,
-				branchingMessages: branchingParentIds
-					.map((messageId) => messageById.get(messageId))
-					.filter((message): message is TreeMessage => Boolean(message))
+		return {
+			messageCount: payload.messages.length,
+			forkPathCount: branchingEntries.reduce(
+				(total, [, childIds]) => total + childIds.length,
+				0
+			),
+			branchingPointCount: branchingEntries.length,
+			branchingMessages: branchingParentIds
+				.map((messageId) => messageById.get(messageId))
+				.filter((message): message is TreeMessage => Boolean(message))
 				.slice(0, 5),
 		}
 	}, [payload])
@@ -179,7 +185,7 @@ export function ForkPlaygroundModal({
 								{stats.messageCount}
 							</p>
 						</div>
-							<div className="rounded-xl border border-border/60 bg-background/30 p-4">
+						<div className="rounded-xl border border-border/60 bg-background/30 p-4">
 							<p className="text-xs uppercase tracking-wider text-muted-foreground">
 								Fork paths
 							</p>
@@ -219,7 +225,9 @@ export function ForkPlaygroundModal({
 									>
 										<div className="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground">
 											<span>{message.role}</span>
-											<span>{payload?.tree[message.id]?.length ?? 0} paths</span>
+											<span>
+												{payload?.tree[message.id]?.length ?? 0} paths
+											</span>
 										</div>
 										<p className="text-sm text-foreground">
 											{getPreview(message.content)}

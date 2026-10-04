@@ -51,7 +51,10 @@ export async function PATCH(
 			);
 		}
 
-		if (message.positionX === positionX && message.positionY === positionY) {
+		if (
+			message.positionX === positionX &&
+			message.positionY === positionY
+		) {
 			return NextResponse.json({
 				id: message.id,
 				positionX: message.positionX,

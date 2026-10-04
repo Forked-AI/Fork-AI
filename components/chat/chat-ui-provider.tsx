@@ -67,10 +67,17 @@ export function ChatUIProvider({ children }: { children: ReactNode }) {
 			startTitleGeneration,
 			finishTitleGeneration,
 		}),
-		[finishTitleGeneration, generatingTitleIds, settingsOpen, startTitleGeneration]
+		[
+			finishTitleGeneration,
+			generatingTitleIds,
+			settingsOpen,
+			startTitleGeneration,
+		]
 	)
 
-	return <ChatUIContext.Provider value={value}>{children}</ChatUIContext.Provider>
+	return (
+		<ChatUIContext.Provider value={value}>{children}</ChatUIContext.Provider>
+	)
 }
 
 export function useChatUI() {

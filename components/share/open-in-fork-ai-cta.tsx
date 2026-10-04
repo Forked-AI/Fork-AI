@@ -5,7 +5,13 @@ import { cn } from '@/lib/utils'
 import { Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
+import {
+	startTransition,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from 'react'
 
 interface OpenInForkAICtaProps {
 	shareToken: string
@@ -49,12 +55,15 @@ export function OpenInForkAICta({
 				credentials: 'include',
 			})
 
-			const payload = (await response.json().catch(() => null)) as
-				| { conversationId?: string; error?: string }
-				| null
+			const payload = (await response.json().catch(() => null)) as {
+				conversationId?: string
+				error?: string
+			} | null
 
 			if (!response.ok || !payload?.conversationId) {
-				throw new Error(payload?.error ?? 'Unable to open this shared conversation.')
+				throw new Error(
+					payload?.error ?? 'Unable to open this shared conversation.'
+				)
 			}
 
 			startTransition(() => {

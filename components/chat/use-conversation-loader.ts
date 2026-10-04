@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 interface UseConversationLoaderOptions {
-	conversationId: string | null
-	loadConversation: (conversationId: string) => Promise<void>
-	clearMessages: () => void
-	isStreaming: boolean
-	suppressLoadConversationId?: string | null
+	conversationId: string | null;
+	loadConversation: (conversationId: string) => Promise<void>;
+	clearMessages: () => void;
+	isStreaming: boolean;
+	suppressLoadConversationId?: string | null;
 }
 
 export function useConversationLoader({
@@ -18,53 +18,55 @@ export function useConversationLoader({
 	isStreaming,
 	suppressLoadConversationId = null,
 }: UseConversationLoaderOptions) {
-	const router = useRouter()
-	const searchParams = useSearchParams()
-	const hasHandledLegacyFallbackRef = useRef(false)
-	const selectedConversationId = searchParams.get('c')
+	const router = useRouter();
+	const searchParams = useSearchParams();
+	const hasHandledLegacyFallbackRef = useRef(false);
+	const selectedConversationId = searchParams.get("c");
 	const previousSelectedConversationIdRef = useRef<string | null>(
 		selectedConversationId
-	)
-	const pendingClearAfterStreamRef = useRef(false)
+	);
+	const pendingClearAfterStreamRef = useRef(false);
 
 	useEffect(() => {
 		const previousSelectedConversationId =
-			previousSelectedConversationIdRef.current
-		previousSelectedConversationIdRef.current = selectedConversationId
+			previousSelectedConversationIdRef.current;
+		previousSelectedConversationIdRef.current = selectedConversationId;
 
 		if (selectedConversationId) {
-			pendingClearAfterStreamRef.current = false
+			pendingClearAfterStreamRef.current = false;
 			if (
 				isStreaming &&
 				suppressLoadConversationId &&
 				selectedConversationId === suppressLoadConversationId
 			) {
-				return
+				return;
 			}
 
 			if (selectedConversationId !== conversationId) {
-				void loadConversation(selectedConversationId)
+				void loadConversation(selectedConversationId);
 			}
-			return
+			return;
 		}
 
 		if (!hasHandledLegacyFallbackRef.current) {
-			hasHandledLegacyFallbackRef.current = true
+			hasHandledLegacyFallbackRef.current = true;
 
-			const selectedChatData = sessionStorage.getItem('selectedChat')
+			const selectedChatData = sessionStorage.getItem("selectedChat");
 			if (selectedChatData) {
 				try {
-					const chat = JSON.parse(selectedChatData) as { id?: string }
+					const chat = JSON.parse(selectedChatData) as {
+						id?: string;
+					};
 					if (chat.id && chat.id.length > 10) {
-						pendingClearAfterStreamRef.current = false
-						router.replace(`/chat?c=${chat.id}`, { scroll: false })
-						return
+						pendingClearAfterStreamRef.current = false;
+						router.replace(`/chat?c=${chat.id}`, { scroll: false });
+						return;
 					}
 				} catch (error) {
-					console.error('Failed to load chat:', error)
+					console.error("Failed to load chat:", error);
 				}
 
-				sessionStorage.removeItem('selectedChat')
+				sessionStorage.removeItem("selectedChat");
 			}
 		}
 
@@ -72,28 +74,32 @@ export function useConversationLoader({
 			suppressLoadConversationId &&
 			conversationId === suppressLoadConversationId
 		) {
-			return
+			return;
 		}
 
 		const navigatedFromConversationToNewChat =
-			previousSelectedConversationId !== null && !selectedConversationId
+			previousSelectedConversationId !== null && !selectedConversationId;
 
 		if (navigatedFromConversationToNewChat) {
 			if (isStreaming) {
-				pendingClearAfterStreamRef.current = true
-				return
+				pendingClearAfterStreamRef.current = true;
+				return;
 			}
 
-			pendingClearAfterStreamRef.current = false
+			pendingClearAfterStreamRef.current = false;
 			if (conversationId) {
-				clearMessages()
+				clearMessages();
 			}
-			return
+			return;
 		}
 
-		if (pendingClearAfterStreamRef.current && !isStreaming && conversationId) {
-			pendingClearAfterStreamRef.current = false
-			clearMessages()
+		if (
+			pendingClearAfterStreamRef.current &&
+			!isStreaming &&
+			conversationId
+		) {
+			pendingClearAfterStreamRef.current = false;
+			clearMessages();
 		}
 	}, [
 		clearMessages,
@@ -103,7 +109,7 @@ export function useConversationLoader({
 		router,
 		selectedConversationId,
 		suppressLoadConversationId,
-	])
+	]);
 
-	return { selectedConversationId }
+	return { selectedConversationId };
 }

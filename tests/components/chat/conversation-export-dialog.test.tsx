@@ -35,7 +35,13 @@ vi.mock('@/components/chat/chat-modal-shell', () => ({
 		open: boolean
 		title: React.ReactNode
 		children: React.ReactNode
-	}) => (open ? <div><h1>{title}</h1>{children}</div> : null),
+	}) =>
+		open ? (
+			<div>
+				<h1>{title}</h1>
+				{children}
+			</div>
+		) : null,
 }))
 
 vi.mock('@/lib/export-utils', () => ({
@@ -47,10 +53,8 @@ vi.mock('@/lib/export-utils', () => ({
 		mockExportAsJSON(messages, options),
 	exportAsText: (messages: unknown, options: unknown) =>
 		mockExportAsText(messages, options),
-	getExportFilename: (
-		title: string,
-		format: 'markdown' | 'json' | 'text'
-	) => mockGetExportFilename(title, format),
+	getExportFilename: (title: string, format: 'markdown' | 'json' | 'text') =>
+		mockGetExportFilename(title, format),
 }))
 
 const messages: Message[] = [

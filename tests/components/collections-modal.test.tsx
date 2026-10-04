@@ -51,9 +51,18 @@ vi.mock('@/hooks/use-collections', () => ({
 		isLoading: false,
 		error: null,
 	}),
-	useCreateCollection: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
-	useUpdateCollection: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
-	useDeleteCollection: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
+	useCreateCollection: () => ({
+		mutateAsync: mockMutateAsync,
+		isPending: false,
+	}),
+	useUpdateCollection: () => ({
+		mutateAsync: mockMutateAsync,
+		isPending: false,
+	}),
+	useDeleteCollection: () => ({
+		mutateAsync: mockMutateAsync,
+		isPending: false,
+	}),
 }))
 
 vi.mock('@/hooks/use-conversations', () => ({
@@ -67,9 +76,15 @@ vi.mock('@/hooks/use-toast', () => ({
 }))
 
 vi.mock('@/components/ui/dropdown-menu', () => ({
-	DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-	DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-	DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+	DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+		<div>{children}</div>
+	),
+	DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
+		<>{children}</>
+	),
+	DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+		<div>{children}</div>
+	),
 	DropdownMenuItem: ({
 		children,
 		onSelect,
@@ -91,8 +106,12 @@ vi.mock('@/components/ui/dropdown-menu', () => ({
 		</button>
 	),
 	DropdownMenuSeparator: () => <div />,
-	DropdownMenuSub: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-	DropdownMenuSubContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+	DropdownMenuSub: ({ children }: { children: React.ReactNode }) => (
+		<div>{children}</div>
+	),
+	DropdownMenuSubContent: ({ children }: { children: React.ReactNode }) => (
+		<div>{children}</div>
+	),
 	DropdownMenuSubTrigger: ({ children }: { children: React.ReactNode }) => (
 		<button type="button">{children}</button>
 	),
@@ -114,41 +133,43 @@ describe('CollectionsModal', () => {
 	})
 
 	it('shows uncategorized counts from pagination totals', () => {
-		mockUseConversations.mockImplementation((options?: { collectionId?: string | null }) => {
-			if (options?.collectionId === null) {
+		mockUseConversations.mockImplementation(
+			(options?: { collectionId?: string | null }) => {
+				if (options?.collectionId === null) {
+					return {
+						conversations: Array.from({ length: 100 }, (_, index) => ({
+							id: `uncat-${index}`,
+							title: `Uncategorized ${index + 1}`,
+							messageCount: 1,
+							lastMessage: null,
+							collection: null,
+							createdAt: '2025-01-01T00:00:00.000Z',
+							updatedAt: '2025-01-01T00:00:00.000Z',
+						})),
+						pagination: {
+							page: 1,
+							limit: 100,
+							total: 250,
+							totalPages: 3,
+							hasMore: true,
+						},
+						isLoading: false,
+						updateConversation: mockUpdateConversation,
+						deleteConversation: mockDeleteConversation,
+						invalidateConversations: mockInvalidateConversations,
+					}
+				}
+
 				return {
-					conversations: Array.from({ length: 100 }, (_, index) => ({
-						id: `uncat-${index}`,
-						title: `Uncategorized ${index + 1}`,
-						messageCount: 1,
-						lastMessage: null,
-						collection: null,
-						createdAt: '2025-01-01T00:00:00.000Z',
-						updatedAt: '2025-01-01T00:00:00.000Z',
-					})),
-					pagination: {
-						page: 1,
-						limit: 100,
-						total: 250,
-						totalPages: 3,
-						hasMore: true,
-					},
+					conversations: [],
+					pagination: undefined,
 					isLoading: false,
 					updateConversation: mockUpdateConversation,
 					deleteConversation: mockDeleteConversation,
 					invalidateConversations: mockInvalidateConversations,
 				}
 			}
-
-			return {
-				conversations: [],
-				pagination: undefined,
-				isLoading: false,
-				updateConversation: mockUpdateConversation,
-				deleteConversation: mockDeleteConversation,
-				invalidateConversations: mockInvalidateConversations,
-			}
-		})
+		)
 
 		render(<CollectionsModal open onOpenChange={vi.fn()} />)
 
@@ -158,40 +179,54 @@ describe('CollectionsModal', () => {
 	it('can navigate to page 2 for large folders', async () => {
 		const user = userEvent.setup()
 
-		mockUseConversations.mockImplementation((options?: {
-			collectionId?: string | null
-			page?: number
-		}) => {
-			if (options?.collectionId === 'folder-1') {
-				const page = options.page ?? 1
-				const pageChats =
-					page === 1
-						? [
-								{ id: 'chat-1', title: 'Chat 1' },
-								{ id: 'chat-2', title: 'Chat 2' },
-							]
-						: [{ id: 'chat-101', title: 'Chat 101' }]
+		mockUseConversations.mockImplementation(
+			(options?: { collectionId?: string | null; page?: number }) => {
+				if (options?.collectionId === 'folder-1') {
+					const page = options.page ?? 1
+					const pageChats =
+						page === 1
+							? [
+									{ id: 'chat-1', title: 'Chat 1' },
+									{ id: 'chat-2', title: 'Chat 2' },
+								]
+							: [{ id: 'chat-101', title: 'Chat 101' }]
+
+					return {
+						conversations: pageChats.map((chat) => ({
+							id: chat.id,
+							title: chat.title,
+							messageCount: 1,
+							lastMessage: null,
+							collection: {
+								id: 'folder-1',
+								name: 'Alpha',
+								color: '#57FCFF',
+							},
+							createdAt: '2025-01-01T00:00:00.000Z',
+							updatedAt: '2025-01-01T00:00:00.000Z',
+						})),
+						pagination: {
+							page,
+							limit: 100,
+							total: 150,
+							totalPages: 2,
+							hasMore: page < 2,
+						},
+						isLoading: false,
+						updateConversation: mockUpdateConversation,
+						deleteConversation: mockDeleteConversation,
+						invalidateConversations: mockInvalidateConversations,
+					}
+				}
 
 				return {
-					conversations: pageChats.map((chat) => ({
-						id: chat.id,
-						title: chat.title,
-						messageCount: 1,
-						lastMessage: null,
-						collection: {
-							id: 'folder-1',
-							name: 'Alpha',
-							color: '#57FCFF',
-						},
-						createdAt: '2025-01-01T00:00:00.000Z',
-						updatedAt: '2025-01-01T00:00:00.000Z',
-					})),
+					conversations: [],
 					pagination: {
-						page,
+						page: 1,
 						limit: 100,
-						total: 150,
-						totalPages: 2,
-						hasMore: page < 2,
+						total: 0,
+						totalPages: 0,
+						hasMore: false,
 					},
 					isLoading: false,
 					updateConversation: mockUpdateConversation,
@@ -199,22 +234,7 @@ describe('CollectionsModal', () => {
 					invalidateConversations: mockInvalidateConversations,
 				}
 			}
-
-			return {
-				conversations: [],
-				pagination: {
-					page: 1,
-					limit: 100,
-					total: 0,
-					totalPages: 0,
-					hasMore: false,
-				},
-				isLoading: false,
-				updateConversation: mockUpdateConversation,
-				deleteConversation: mockDeleteConversation,
-				invalidateConversations: mockInvalidateConversations,
-			}
-		})
+		)
 
 		render(<CollectionsModal open onOpenChange={vi.fn()} />)
 
@@ -237,32 +257,46 @@ describe('CollectionsModal', () => {
 		const user = userEvent.setup()
 		const onOpenChange = vi.fn()
 
-		mockUseConversations.mockImplementation((options?: {
-			collectionId?: string | null
-			page?: number
-		}) => {
-			if (options?.collectionId === 'folder-1') {
-				return {
-					conversations: [
-						{
-							id: 'chat-1',
-							title: 'Chat 1',
-							messageCount: 3,
-							lastMessage: null,
-							collection: {
-								id: 'folder-1',
-								name: 'Alpha',
-								color: '#57FCFF',
+		mockUseConversations.mockImplementation(
+			(options?: { collectionId?: string | null; page?: number }) => {
+				if (options?.collectionId === 'folder-1') {
+					return {
+						conversations: [
+							{
+								id: 'chat-1',
+								title: 'Chat 1',
+								messageCount: 3,
+								lastMessage: null,
+								collection: {
+									id: 'folder-1',
+									name: 'Alpha',
+									color: '#57FCFF',
+								},
+								createdAt: '2025-01-01T00:00:00.000Z',
+								updatedAt: '2025-01-01T00:00:00.000Z',
 							},
-							createdAt: '2025-01-01T00:00:00.000Z',
-							updatedAt: '2025-01-01T00:00:00.000Z',
+						],
+						pagination: {
+							page: 1,
+							limit: 100,
+							total: 1,
+							totalPages: 1,
+							hasMore: false,
 						},
-					],
+						isLoading: false,
+						updateConversation: mockUpdateConversation,
+						deleteConversation: mockDeleteConversation,
+						invalidateConversations: mockInvalidateConversations,
+					}
+				}
+
+				return {
+					conversations: [],
 					pagination: {
 						page: 1,
 						limit: 100,
-						total: 1,
-						totalPages: 1,
+						total: 0,
+						totalPages: 0,
 						hasMore: false,
 					},
 					isLoading: false,
@@ -271,22 +305,7 @@ describe('CollectionsModal', () => {
 					invalidateConversations: mockInvalidateConversations,
 				}
 			}
-
-			return {
-				conversations: [],
-				pagination: {
-					page: 1,
-					limit: 100,
-					total: 0,
-					totalPages: 0,
-					hasMore: false,
-				},
-				isLoading: false,
-				updateConversation: mockUpdateConversation,
-				deleteConversation: mockDeleteConversation,
-				invalidateConversations: mockInvalidateConversations,
-			}
-		})
+		)
 
 		render(<CollectionsModal open onOpenChange={onOpenChange} />)
 
@@ -308,32 +327,46 @@ describe('CollectionsModal', () => {
 			},
 		})
 
-		mockUseConversations.mockImplementation((options?: {
-			collectionId?: string | null
-			page?: number
-		}) => {
-			if (options?.collectionId === 'folder-1') {
-				return {
-					conversations: [
-						{
-							id: 'chat-1',
-							title: 'Chat 1',
-							messageCount: 3,
-							lastMessage: null,
-							collection: {
-								id: 'folder-1',
-								name: 'Alpha',
-								color: '#57FCFF',
+		mockUseConversations.mockImplementation(
+			(options?: { collectionId?: string | null; page?: number }) => {
+				if (options?.collectionId === 'folder-1') {
+					return {
+						conversations: [
+							{
+								id: 'chat-1',
+								title: 'Chat 1',
+								messageCount: 3,
+								lastMessage: null,
+								collection: {
+									id: 'folder-1',
+									name: 'Alpha',
+									color: '#57FCFF',
+								},
+								createdAt: '2025-01-01T00:00:00.000Z',
+								updatedAt: '2025-01-01T00:00:00.000Z',
 							},
-							createdAt: '2025-01-01T00:00:00.000Z',
-							updatedAt: '2025-01-01T00:00:00.000Z',
+						],
+						pagination: {
+							page: 1,
+							limit: 100,
+							total: 1,
+							totalPages: 1,
+							hasMore: false,
 						},
-					],
+						isLoading: false,
+						updateConversation: mockUpdateConversation,
+						deleteConversation: mockDeleteConversation,
+						invalidateConversations: mockInvalidateConversations,
+					}
+				}
+
+				return {
+					conversations: [],
 					pagination: {
 						page: 1,
 						limit: 100,
-						total: 1,
-						totalPages: 1,
+						total: 0,
+						totalPages: 0,
 						hasMore: false,
 					},
 					isLoading: false,
@@ -342,22 +375,7 @@ describe('CollectionsModal', () => {
 					invalidateConversations: mockInvalidateConversations,
 				}
 			}
-
-			return {
-				conversations: [],
-				pagination: {
-					page: 1,
-					limit: 100,
-					total: 0,
-					totalPages: 0,
-					hasMore: false,
-				},
-				isLoading: false,
-				updateConversation: mockUpdateConversation,
-				deleteConversation: mockDeleteConversation,
-				invalidateConversations: mockInvalidateConversations,
-			}
-		})
+		)
 
 		render(<CollectionsModal open onOpenChange={vi.fn()} />)
 
@@ -383,7 +401,9 @@ describe('CollectionsModal', () => {
 			.spyOn(console, 'error')
 			.mockImplementation(() => undefined)
 
-		mockMutateAsync.mockRejectedValueOnce(new Error('Folder name already exists'))
+		mockMutateAsync.mockRejectedValueOnce(
+			new Error('Folder name already exists')
+		)
 
 		mockUseConversations.mockReturnValue({
 			conversations: [],
@@ -402,10 +422,7 @@ describe('CollectionsModal', () => {
 
 		render(<CollectionsModal open onOpenChange={vi.fn()} />)
 
-		await user.type(
-			screen.getByPlaceholderText('New folder name'),
-			'Duplicate'
-		)
+		await user.type(screen.getByPlaceholderText('New folder name'), 'Duplicate')
 		await user.click(screen.getByRole('button', { name: /add/i }))
 
 		await waitFor(() => {

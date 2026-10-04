@@ -74,7 +74,9 @@ describe('siblingsMap construction', () => {
 		const { result } = renderHook(() => useMessageTree(BRANCHED))
 		const rootChildren = result.current.siblingsMap.get('root')!
 		expect(rootChildren).toHaveLength(2)
-		expect(rootChildren.map((m) => m.id)).toEqual(expect.arrayContaining(['a', 'c']))
+		expect(rootChildren.map((m) => m.id)).toEqual(
+			expect.arrayContaining(['a', 'c'])
+		)
 	})
 
 	it('siblings are sorted by createdAt ascending', () => {
@@ -87,9 +89,13 @@ describe('siblingsMap construction', () => {
 	it('legacy flat list: infers linear parent-child order', () => {
 		const { result } = renderHook(() => useMessageTree(LEGACY))
 		// null → [l1]
-		expect(result.current.siblingsMap.get(null)!.map((m) => m.id)).toEqual(['l1'])
+		expect(result.current.siblingsMap.get(null)!.map((m) => m.id)).toEqual([
+			'l1',
+		])
 		// l1 → [l2]
-		expect(result.current.siblingsMap.get('l1')!.map((m) => m.id)).toEqual(['l2'])
+		expect(result.current.siblingsMap.get('l1')!.map((m) => m.id)).toEqual([
+			'l2',
+		])
 	})
 })
 
@@ -98,7 +104,9 @@ describe('getSiblings', () => {
 	it('returns both siblings for a node in a branch', () => {
 		const { result } = renderHook(() => useMessageTree(BRANCHED))
 		const siblings = result.current.getSiblings(BRANCHED[1]) // node a
-		expect(siblings.map((s) => s.id)).toEqual(expect.arrayContaining(['a', 'c']))
+		expect(siblings.map((s) => s.id)).toEqual(
+			expect.arrayContaining(['a', 'c'])
+		)
 	})
 
 	it('returns only itself for a node with no siblings (linear)', () => {
@@ -293,7 +301,11 @@ describe('undefined createdAt — edge cases', () => {
 	}
 
 	it('builds siblingsMap without throwing when createdAt is undefined', () => {
-		const messages = [makeNoDate('r', null), makeNoDate('a', 'r'), makeNoDate('b', 'r')]
+		const messages = [
+			makeNoDate('r', null),
+			makeNoDate('a', 'r'),
+			makeNoDate('b', 'r'),
+		]
 		expect(() => renderHook(() => useMessageTree(messages))).not.toThrow()
 	})
 

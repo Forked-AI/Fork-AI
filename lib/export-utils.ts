@@ -2,13 +2,13 @@
  * Utility functions for exporting conversations in various formats
  */
 
-import type { Message } from '@/hooks/use-chat'
+import type { Message } from "@/hooks/use-chat";
 
 export interface ExportOptions {
-	title?: string
-	includeTimestamps?: boolean
-	includeModel?: boolean
-	format: 'markdown' | 'json' | 'text'
+	title?: string;
+	includeTimestamps?: boolean;
+	includeModel?: boolean;
+	format: "markdown" | "json" | "text";
 }
 
 /**
@@ -19,67 +19,71 @@ export function exportAsMarkdown(
 	options: Partial<ExportOptions> = {}
 ): string {
 	const {
-		title = 'Conversation Export',
+		title = "Conversation Export",
 		includeTimestamps = true,
 		includeModel = true,
-	} = options
+	} = options;
 
-	let markdown = `# ${title}\n\n`
+	let markdown = `# ${title}\n\n`;
 
 	if (includeTimestamps && messages.length > 0) {
-		const firstMessage = messages[0]
-		const lastMessage = messages[messages.length - 1]
-		markdown += `**Export Date:** ${new Date().toLocaleString()}\n`
-		markdown += `**Message Count:** ${messages.length}\n`
+		const firstMessage = messages[0];
+		const lastMessage = messages[messages.length - 1];
+		markdown += `**Export Date:** ${new Date().toLocaleString()}\n`;
+		markdown += `**Message Count:** ${messages.length}\n`;
 		if (firstMessage.createdAt) {
-			markdown += `**Started:** ${new Date(firstMessage.createdAt).toLocaleString()}\n`
+			markdown += `**Started:** ${new Date(firstMessage.createdAt).toLocaleString()}\n`;
 		}
 		if (lastMessage.createdAt) {
-			markdown += `**Last Message:** ${new Date(lastMessage.createdAt).toLocaleString()}\n`
+			markdown += `**Last Message:** ${new Date(lastMessage.createdAt).toLocaleString()}\n`;
 		}
-		markdown += `\n---\n\n`
+		markdown += `\n---\n\n`;
 	}
 
 	messages.forEach((message, index) => {
 		// Add role indicator
 		const roleIcon =
-			message.role === 'user' ? '👤' : message.role === 'assistant' ? '🤖' : '⚙️'
+			message.role === "user"
+				? "👤"
+				: message.role === "assistant"
+					? "🤖"
+					: "⚙️";
 		const roleLabel =
-			message.role === 'user'
-				? 'User'
-				: message.role === 'assistant'
-					? 'Assistant'
-					: 'System'
+			message.role === "user"
+				? "User"
+				: message.role === "assistant"
+					? "Assistant"
+					: "System";
 
-		markdown += `### ${roleIcon} ${roleLabel}`
+		markdown += `### ${roleIcon} ${roleLabel}`;
 
 		// Add model info if assistant message
-		if (message.role === 'assistant' && includeModel && message.model) {
-			markdown += ` _(${message.model})_`
+		if (message.role === "assistant" && includeModel && message.model) {
+			markdown += ` _(${message.model})_`;
 		}
 
 		// Add timestamp if available
 		if (includeTimestamps && message.createdAt) {
-			markdown += `\n**Time:** ${new Date(message.createdAt).toLocaleString()}`
+			markdown += `\n**Time:** ${new Date(message.createdAt).toLocaleString()}`;
 		}
 
-		markdown += `\n\n`
+		markdown += `\n\n`;
 
 		// Add message content
-		markdown += `${message.content}\n\n`
+		markdown += `${message.content}\n\n`;
 
 		// Add error indicator if present
 		if (message.isError) {
-			markdown += `> ⚠️ _This message failed to generate_\n\n`
+			markdown += `> ⚠️ _This message failed to generate_\n\n`;
 		}
 
 		// Add separator between messages
 		if (index < messages.length - 1) {
-			markdown += `---\n\n`
+			markdown += `---\n\n`;
 		}
-	})
+	});
 
-	return markdown
+	return markdown;
 }
 
 /**
@@ -89,7 +93,7 @@ export function exportAsJSON(
 	messages: Message[],
 	options: Partial<ExportOptions> = {}
 ): string {
-	const { title = 'Conversation Export' } = options
+	const { title = "Conversation Export" } = options;
 
 	const exportData = {
 		title,
@@ -104,9 +108,9 @@ export function exportAsJSON(
 			parentMessageId: msg.parentMessageId || null,
 			isError: msg.isError || false,
 		})),
-	}
+	};
 
-	return JSON.stringify(exportData, null, 2)
+	return JSON.stringify(exportData, null, 2);
 }
 
 /**
@@ -117,57 +121,57 @@ export function exportAsText(
 	options: Partial<ExportOptions> = {}
 ): string {
 	const {
-		title = 'Conversation Export',
+		title = "Conversation Export",
 		includeTimestamps = true,
 		includeModel = true,
-	} = options
+	} = options;
 
-	let text = `${title}\n${'='.repeat(title.length)}\n\n`
+	let text = `${title}\n${"=".repeat(title.length)}\n\n`;
 
 	if (includeTimestamps && messages.length > 0) {
-		text += `Export Date: ${new Date().toLocaleString()}\n`
-		text += `Message Count: ${messages.length}\n\n`
-		text += `${'='.repeat(50)}\n\n`
+		text += `Export Date: ${new Date().toLocaleString()}\n`;
+		text += `Message Count: ${messages.length}\n\n`;
+		text += `${"=".repeat(50)}\n\n`;
 	}
 
 	messages.forEach((message, index) => {
 		// Add role indicator
 		const roleLabel =
-			message.role === 'user'
-				? 'USER'
-				: message.role === 'assistant'
-					? 'ASSISTANT'
-					: 'SYSTEM'
+			message.role === "user"
+				? "USER"
+				: message.role === "assistant"
+					? "ASSISTANT"
+					: "SYSTEM";
 
-		text += `${roleLabel}`
+		text += `${roleLabel}`;
 
 		// Add model info if assistant message
-		if (message.role === 'assistant' && includeModel && message.model) {
-			text += ` (${message.model})`
+		if (message.role === "assistant" && includeModel && message.model) {
+			text += ` (${message.model})`;
 		}
 
 		// Add timestamp if available
 		if (includeTimestamps && message.createdAt) {
-			text += ` - ${new Date(message.createdAt).toLocaleString()}`
+			text += ` - ${new Date(message.createdAt).toLocaleString()}`;
 		}
 
-		text += `:\n`
+		text += `:\n`;
 
 		// Add message content
-		text += `${message.content}\n`
+		text += `${message.content}\n`;
 
 		// Add error indicator if present
 		if (message.isError) {
-			text += `[!] This message failed to generate\n`
+			text += `[!] This message failed to generate\n`;
 		}
 
 		// Add separator between messages
 		if (index < messages.length - 1) {
-			text += `\n${'-'.repeat(50)}\n\n`
+			text += `\n${"-".repeat(50)}\n\n`;
 		}
-	})
+	});
 
-	return text
+	return text;
 }
 
 /**
@@ -176,17 +180,17 @@ export function exportAsText(
 export function downloadFile(
 	content: string,
 	filename: string,
-	mimeType: string = 'text/plain'
+	mimeType: string = "text/plain"
 ) {
-	const blob = new Blob([content], { type: mimeType })
-	const url = URL.createObjectURL(blob)
-	const a = document.createElement('a')
-	a.href = url
-	a.download = filename
-	document.body.appendChild(a)
-	a.click()
-	document.body.removeChild(a)
-	URL.revokeObjectURL(url)
+	const blob = new Blob([content], { type: mimeType });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	URL.revokeObjectURL(url);
 }
 
 /**
@@ -194,18 +198,19 @@ export function downloadFile(
  */
 export function getExportFilename(
 	title: string,
-	format: 'markdown' | 'json' | 'text'
+	format: "markdown" | "json" | "text"
 ): string {
 	// Sanitize title for filename
 	const sanitized = title
-		.replace(/[^a-z0-9]/gi, '-')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '')
+		.replace(/[^a-z0-9]/gi, "-")
+		.replace(/-+/g, "-")
+		.replace(/^-|-$/g, "")
 		.toLowerCase()
-		.slice(0, 50)
+		.slice(0, 50);
 
-	const timestamp = new Date().toISOString().split('T')[0]
-	const extension = format === 'markdown' ? 'md' : format === 'text' ? 'txt' : 'json'
+	const timestamp = new Date().toISOString().split("T")[0];
+	const extension =
+		format === "markdown" ? "md" : format === "text" ? "txt" : "json";
 
-	return `${sanitized || 'conversation'}-${timestamp}.${extension}`
+	return `${sanitized || "conversation"}-${timestamp}.${extension}`;
 }

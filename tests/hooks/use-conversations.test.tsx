@@ -128,7 +128,8 @@ describe('useConversations', () => {
 			}
 		)
 
-		const initialInvalidateConversations = result.current.invalidateConversations
+		const initialInvalidateConversations =
+			result.current.invalidateConversations
 
 		rerender()
 
@@ -152,13 +153,22 @@ describe('useConversations optimistic moves', () => {
 		const beta = { id: 'folder-2', name: 'Beta', color: '#FF6B9D' }
 		const sourceKey = sourceFolderKey(alpha.id)
 
-		queryClient.setQueryData(sourceKey, createResponse([createConversation('chat-1', alpha)]))
-		queryClient.setQueryData(['collections'], [
-			createCollection(alpha.id, alpha.name, alpha.color, 1),
-			createCollection(beta.id, beta.name, beta.color, 0),
-		])
+		queryClient.setQueryData(
+			sourceKey,
+			createResponse([createConversation('chat-1', alpha)])
+		)
+		queryClient.setQueryData(
+			['collections'],
+			[
+				createCollection(alpha.id, alpha.name, alpha.color, 1),
+				createCollection(beta.id, beta.name, beta.color, 0),
+			]
+		)
 
-		vi.stubGlobal('fetch', vi.fn().mockImplementation(() => deferred.promise))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockImplementation(() => deferred.promise)
+		)
 
 		const { result } = renderHook(() => useConversations({ enabled: false }), {
 			wrapper,
@@ -199,17 +209,26 @@ describe('useConversations optimistic moves', () => {
 		const sourceKey = sourceFolderKey(alpha.id)
 		const targetKey = sourceFolderKey(beta.id)
 
-		queryClient.setQueryData(sourceKey, createResponse([createConversation('chat-1', alpha)]))
+		queryClient.setQueryData(
+			sourceKey,
+			createResponse([createConversation('chat-1', alpha)])
+		)
 		queryClient.setQueryData(
 			targetKey,
 			createResponse([], { total: 12, totalPages: 1, hasMore: false })
 		)
-		queryClient.setQueryData(['collections'], [
-			createCollection(alpha.id, alpha.name, alpha.color, 1),
-			createCollection(beta.id, beta.name, beta.color, 12),
-		])
+		queryClient.setQueryData(
+			['collections'],
+			[
+				createCollection(alpha.id, alpha.name, alpha.color, 1),
+				createCollection(beta.id, beta.name, beta.color, 12),
+			]
+		)
 
-		vi.stubGlobal('fetch', vi.fn().mockImplementation(() => deferred.promise))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockImplementation(() => deferred.promise)
+		)
 
 		const { result } = renderHook(() => useConversations({ enabled: false }), {
 			wrapper,
@@ -260,7 +279,10 @@ describe('useConversations optimistic moves', () => {
 		const sourceKey = sourceFolderKey(alpha.id)
 		const uncategorizedExisting = createConversation('chat-2', null)
 
-		queryClient.setQueryData(sourceKey, createResponse([createConversation('chat-1', alpha)]))
+		queryClient.setQueryData(
+			sourceKey,
+			createResponse([createConversation('chat-1', alpha)])
+		)
 		queryClient.setQueryData(
 			uncategorizedKey,
 			createResponse([uncategorizedExisting], {
@@ -269,11 +291,15 @@ describe('useConversations optimistic moves', () => {
 				hasMore: false,
 			})
 		)
-		queryClient.setQueryData(['collections'], [
-			createCollection(alpha.id, alpha.name, alpha.color, 1),
-		])
+		queryClient.setQueryData(
+			['collections'],
+			[createCollection(alpha.id, alpha.name, alpha.color, 1)]
+		)
 
-		vi.stubGlobal('fetch', vi.fn().mockImplementation(() => deferred.promise))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockImplementation(() => deferred.promise)
+		)
 
 		const { result } = renderHook(() => useConversations({ enabled: false }), {
 			wrapper,
@@ -334,13 +360,22 @@ describe('useConversations optimistic moves', () => {
 			},
 		] as const
 
-		queryClient.setQueryData(globalKey, createResponse([createConversation('chat-1', alpha)]))
-		queryClient.setQueryData(['collections'], [
-			createCollection(alpha.id, alpha.name, alpha.color, 1),
-			createCollection(beta.id, beta.name, beta.color, 0),
-		])
+		queryClient.setQueryData(
+			globalKey,
+			createResponse([createConversation('chat-1', alpha)])
+		)
+		queryClient.setQueryData(
+			['collections'],
+			[
+				createCollection(alpha.id, alpha.name, alpha.color, 1),
+				createCollection(beta.id, beta.name, beta.color, 0),
+			]
+		)
 
-		vi.stubGlobal('fetch', vi.fn().mockImplementation(() => deferred.promise))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockImplementation(() => deferred.promise)
+		)
 
 		const { result } = renderHook(() => useConversations({ enabled: false }), {
 			wrapper,
@@ -395,7 +430,10 @@ describe('useConversations optimistic moves', () => {
 		queryClient.setQueryData(targetKey, initialTarget)
 		queryClient.setQueryData(['collections'], initialCollections)
 
-		vi.stubGlobal('fetch', vi.fn().mockImplementation(() => deferred.promise))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockImplementation(() => deferred.promise)
+		)
 
 		const { result } = renderHook(() => useConversations({ enabled: false }), {
 			wrapper,
@@ -446,9 +484,10 @@ describe('useConversations optimistic moves', () => {
 		const initialGlobal = createResponse([])
 
 		queryClient.setQueryData(globalKey, initialGlobal)
-		queryClient.setQueryData(['collections'], [
-			createCollection(beta.id, beta.name, beta.color, 12),
-		])
+		queryClient.setQueryData(
+			['collections'],
+			[createCollection(beta.id, beta.name, beta.color, 12)]
+		)
 
 		vi.stubGlobal(
 			'fetch',

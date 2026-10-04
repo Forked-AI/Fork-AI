@@ -12,7 +12,10 @@ export async function POST(request: Request) {
 	try {
 		const session = await auth.api.getSession({ headers: await headers() });
 		if (!session?.user?.id) {
-			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+			return NextResponse.json(
+				{ error: "Unauthorized" },
+				{ status: 401 }
+			);
 		}
 
 		return await withJsonIdempotency(
@@ -45,6 +48,9 @@ export async function POST(request: Request) {
 		);
 	} catch (error) {
 		logServerError("account/shares", "revoke_all_failed", error);
-		return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+		return NextResponse.json(
+			{ error: "Internal server error" },
+			{ status: 500 }
+		);
 	}
 }

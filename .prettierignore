@@ -1,3 +1,10 @@
 # Ignore artifacts:
 build
 coverage
+generated
+node_modules
+.next
+.next-build*
+.data
+playwright-report
+test-results

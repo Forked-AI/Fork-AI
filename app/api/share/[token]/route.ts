@@ -1,11 +1,11 @@
-import { auth } from '@/lib/auth'
-import { checkRequestRateLimit } from '@/lib/api-rate-limit'
-import { RATE_LIMIT_CONSTANTS } from '@/lib/constants'
-import { prisma } from '@/lib/prisma'
-import { logServerError, logServerInfo } from '@/lib/server-safe-log'
-import { headers } from 'next/headers'
-import { NextResponse } from 'next/server'
-import type { MessageSnapshot, ShareSummaryData } from '@/lib/share/types'
+import { auth } from "@/lib/auth";
+import { checkRequestRateLimit } from "@/lib/api-rate-limit";
+import { RATE_LIMIT_CONSTANTS } from "@/lib/constants";
+import { prisma } from "@/lib/prisma";
+import { logServerError, logServerInfo } from "@/lib/server-safe-log";
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
+import type { MessageSnapshot, ShareSummaryData } from "@/lib/share/types";
 
 // --- GET /api/share/[token] — public read of a shared conversation ---
 
@@ -14,37 +14,37 @@ export async function GET(
 	{ params }: { params: Promise<{ token: string }> }
 ) {
 	try {
-		const { token } = await params
+		const { token } = await params;
 		const rateLimit = await checkRequestRateLimit(request, {
-			bucket: 'share-public-read',
+			bucket: "share-public-read",
 			maxRequests: RATE_LIMIT_CONSTANTS.MAX_PUBLIC_SHARE_READS_PER_MINUTE,
 			windowSeconds: 60,
 			identityParts: [token],
-			error: 'Too many share requests. Please try again later.',
-			errorCode: 'SHARE_RATE_LIMIT_EXCEEDED',
-			scope: 'share/public',
-		})
+			error: "Too many share requests. Please try again later.",
+			errorCode: "SHARE_RATE_LIMIT_EXCEEDED",
+			scope: "share/public",
+		});
 		if (!rateLimit.allowed) {
-			return rateLimit.response
+			return rateLimit.response;
 		}
 
 		const share = await prisma.sharedConversation.findUnique({
 			where: { shareToken: token },
-		})
+		});
 
 		if (!share || !share.isActive) {
 			return NextResponse.json(
-				{ error: 'Share link not found or has been revoked' },
+				{ error: "Share link not found or has been revoked" },
 				{ status: 404 }
-			)
+			);
 		}
 
 		// Check expiry
 		if (share.expiresAt && share.expiresAt < new Date()) {
 			return NextResponse.json(
-				{ error: 'This share link has expired' },
+				{ error: "This share link has expired" },
 				{ status: 410 }
-			)
+			);
 		}
 
 		// Increment access count (fire-and-forget — don't block response)
@@ -53,27 +53,27 @@ export async function GET(
 				where: { shareToken: token },
 				data: { accessCount: { increment: 1 } },
 			})
-			.catch(() => {}) // ignore errors on counter update
+			.catch(() => {}); // ignore errors on counter update
 
-		let snapshots: MessageSnapshot[]
-		let summary: ShareSummaryData | null
+		let snapshots: MessageSnapshot[];
+		let summary: ShareSummaryData | null;
 		try {
-			snapshots = JSON.parse(share.snapshotData) as MessageSnapshot[]
+			snapshots = JSON.parse(share.snapshotData) as MessageSnapshot[];
 			summary = share.summaryData
 				? (JSON.parse(share.summaryData) as ShareSummaryData)
-				: null
+				: null;
 		} catch (error) {
-			logServerError('share/public', 'snapshot_parse_failed', error)
+			logServerError("share/public", "snapshot_parse_failed", error);
 			return NextResponse.json(
-				{ error: 'Shared conversation data is unavailable' },
+				{ error: "Shared conversation data is unavailable" },
 				{ status: 500 }
-			)
+			);
 		}
 
-		logServerInfo('share/public', 'accessed', {
+		logServerInfo("share/public", "accessed", {
 			messageCount: snapshots.length,
 			hasSummary: !!summary,
-		})
+		});
 
 		return NextResponse.json({
 			shareToken: share.shareToken,
@@ -87,10 +87,13 @@ export async function GET(
 			},
 			createdAt: share.createdAt.toISOString(),
 			expiresAt: share.expiresAt?.toISOString() ?? null,
-		})
+		});
 	} catch (error) {
-		logServerError('share/public', 'get_failed', error)
-		return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+		logServerError("share/public", "get_failed", error);
+		return NextResponse.json(
+			{ error: "Internal server error" },
+			{ status: 500 }
+		);
 	}
 }
 
@@ -101,37 +104,49 @@ export async function DELETE(
 	{ params }: { params: Promise<{ token: string }> }
 ) {
 	try {
-		const { token } = await params
+		const { token } = await params;
 
 		// Auth required
-		const session = await auth.api.getSession({ headers: await headers() })
+		const session = await auth.api.getSession({ headers: await headers() });
 		if (!session?.user?.id) {
-			return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+			return NextResponse.json(
+				{ error: "Unauthorized" },
+				{ status: 401 }
+			);
 		}
-		const userId = session.user.id
+		const userId = session.user.id;
 
 		const share = await prisma.sharedConversation.findUnique({
 			where: { shareToken: token },
-		})
+		});
 
 		if (!share) {
-			return NextResponse.json({ error: 'Share link not found' }, { status: 404 })
+			return NextResponse.json(
+				{ error: "Share link not found" },
+				{ status: 404 }
+			);
 		}
 
 		// Ownership check
 		if (share.createdBy !== userId) {
-			return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+			return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 		}
 
 		// Soft delete
 		await prisma.sharedConversation.update({
 			where: { shareToken: token },
 			data: { isActive: false },
-		})
+		});
 
-		return NextResponse.json({ success: true, revokedAt: new Date().toISOString() })
+		return NextResponse.json({
+			success: true,
+			revokedAt: new Date().toISOString(),
+		});
 	} catch (error) {
-		logServerError('share/public', 'delete_failed', error)
-		return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+		logServerError("share/public", "delete_failed", error);
+		return NextResponse.json(
+			{ error: "Internal server error" },
+			{ status: 500 }
+		);
 	}
 }

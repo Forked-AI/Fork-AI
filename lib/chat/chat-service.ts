@@ -1500,12 +1500,9 @@ export async function createChatStreamResponse(
 						providerOutputForUsage = candidateResponse;
 
 						const candidateOutputValidation =
-							validateStreamingAssistantOutput(
-								candidateResponse
-							);
+							validateStreamingAssistantOutput(candidateResponse);
 						if (!candidateOutputValidation.ok) {
-							outputValidationFailure =
-								candidateOutputValidation;
+							outputValidationFailure = candidateOutputValidation;
 							abortController?.abort();
 							break;
 						}
@@ -1598,7 +1595,7 @@ export async function createChatStreamResponse(
 						? "moderated"
 						: !finalOutputValidation.ok
 							? "failed"
-						: "completed",
+							: "completed",
 				});
 
 				await recordOutputValidationMetric({
@@ -1739,11 +1736,7 @@ export async function createChatStreamResponse(
 						finalOutputValidation.replacementContent ??
 						"The response failed output validation.";
 
-					if (
-						!input.isGuest &&
-						conversation &&
-						generationAttempt
-					) {
+					if (!input.isGuest && conversation && generationAttempt) {
 						await failGeneration({
 							prismaClient,
 							assistantMessageId:

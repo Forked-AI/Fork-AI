@@ -36,7 +36,10 @@ vi.mock('@/components/ui/aurora-background', () => ({
 		children: ReactNode
 		reducedEffects?: boolean
 	}) => (
-		<div data-testid="aurora" data-reduced-effects={String(Boolean(reducedEffects))}>
+		<div
+			data-testid="aurora"
+			data-reduced-effects={String(Boolean(reducedEffects))}
+		>
 			{children}
 		</div>
 	),

@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import { type Message } from '@/hooks/use-chat'
-import { useCallback, useMemo, useState } from 'react'
+import { type Message } from "@/hooks/use-chat";
+import { useCallback, useMemo, useState } from "react";
 
 function mapGraphNode(message: Message) {
 	return {
@@ -17,17 +17,17 @@ function mapGraphNode(message: Message) {
 			: Date.now(),
 		model: message.model ?? null,
 		isError: message.isError ?? false,
-	}
+	};
 }
 
 interface UseChatAreaGraphOptions {
-	messages: Message[]
-	isAuthenticated: boolean
-	interactionsLocked: boolean
-	clearBranchContext: () => void
-	onFocusMessage: (messageId: string) => void
-	onRequireSignIn: () => void
-	onStartBranch: (messageId: string) => void
+	messages: Message[];
+	isAuthenticated: boolean;
+	interactionsLocked: boolean;
+	clearBranchContext: () => void;
+	onFocusMessage: (messageId: string) => void;
+	onRequireSignIn: () => void;
+	onStartBranch: (messageId: string) => void;
 }
 
 export function useChatAreaGraph({
@@ -39,68 +39,70 @@ export function useChatAreaGraph({
 	onRequireSignIn,
 	onStartBranch,
 }: UseChatAreaGraphOptions) {
-	const [showGraphView, setShowGraphView] = useState(false)
-	const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set())
-	const [attachMode, setAttachMode] = useState<string | null>(null)
+	const [showGraphView, setShowGraphView] = useState(false);
+	const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(
+		new Set()
+	);
+	const [attachMode, setAttachMode] = useState<string | null>(null);
 
-	const graphNodes = useMemo(() => messages.map(mapGraphNode), [messages])
+	const graphNodes = useMemo(() => messages.map(mapGraphNode), [messages]);
 	const selectedNodes = useMemo(
 		() => graphNodes.filter((node) => selectedNodeIds.has(node.id)),
 		[graphNodes, selectedNodeIds]
-	)
+	);
 
 	const toggleGraphView = useCallback(() => {
 		if (!showGraphView) {
-			clearBranchContext()
+			clearBranchContext();
 		}
-		setShowGraphView((current) => !current)
-	}, [clearBranchContext, showGraphView])
+		setShowGraphView((current) => !current);
+	}, [clearBranchContext, showGraphView]);
 
 	const openGraphView = useCallback(() => {
-		clearBranchContext()
-		setShowGraphView(true)
-	}, [clearBranchContext])
+		clearBranchContext();
+		setShowGraphView(true);
+	}, [clearBranchContext]);
 
 	const handleGraphAction = useCallback(
 		(action: string, nodeId?: string) => {
 			switch (action) {
-				case 'delete':
+				case "delete":
 					if (nodeId) {
-						console.log('Delete node:', nodeId)
+						console.log("Delete node:", nodeId);
 					}
-					break
-				case 'branch':
+					break;
+				case "branch":
 					if (nodeId) {
 						if (interactionsLocked) {
-							return
+							return;
 						}
 						if (!isAuthenticated) {
-							onRequireSignIn()
-							return
+							onRequireSignIn();
+							return;
 						}
-						onStartBranch(nodeId)
-						setShowGraphView(false)
-						onFocusMessage(nodeId)
+						onStartBranch(nodeId);
+						setShowGraphView(false);
+						onFocusMessage(nodeId);
 					}
-					break
-				case 'focus':
+					break;
+				case "focus":
 					if (nodeId) {
-						setShowGraphView(false)
-						onFocusMessage(nodeId)
+						setShowGraphView(false);
+						onFocusMessage(nodeId);
 					}
-					break
-				case 'attach':
+					break;
+				case "attach":
 					if (nodeId) {
-						setAttachMode('attach')
+						setAttachMode("attach");
 					}
-					break
-				case 'unlink':
+					break;
+				case "unlink":
 					if (nodeId) {
-						console.log('Unlink node:', nodeId)
+						console.log("Unlink node:", nodeId);
 					}
-					break
+					break;
 				default:
-					console.log('Graph action:', action, nodeId)
+					console.log("Graph action:", action, nodeId);
 			}
 		},
 		[
@@ -110,20 +112,20 @@ export function useChatAreaGraph({
 			onRequireSignIn,
 			onStartBranch,
 		]
-	)
+	);
 
 	const handleStartAttach = useCallback((nodeId: string) => {
-		setAttachMode('attach')
-		console.log('Start attach from:', nodeId)
-	}, [])
+		setAttachMode("attach");
+		console.log("Start attach from:", nodeId);
+	}, []);
 
 	const handleAttachComplete = useCallback(
 		(sourceId: string, targetId: string) => {
-			console.log('Attach complete:', sourceId, '->', targetId)
-			setAttachMode(null)
+			console.log("Attach complete:", sourceId, "->", targetId);
+			setAttachMode(null);
 		},
 		[]
-	)
+	);
 
 	return {
 		attachMode,
@@ -137,5 +139,5 @@ export function useChatAreaGraph({
 		showGraphView,
 		openGraphView,
 		toggleGraphView,
-	}
+	};
 }

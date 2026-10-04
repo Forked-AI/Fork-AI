@@ -70,21 +70,24 @@ vi.mock('@/components/ui/button', () => ({
 }))
 
 vi.mock('@/components/ui/input', () => ({
-	Input: (props: React.InputHTMLAttributes<HTMLInputElement>) => <input {...props} />,
+	Input: (props: React.InputHTMLAttributes<HTMLInputElement>) => (
+		<input {...props} />
+	),
 }))
 
 vi.mock('@/components/ui/label', () => ({
 	Label: ({
 		children,
 		...props
-	}: React.LabelHTMLAttributes<HTMLLabelElement>) => <label {...props}>{children}</label>,
+	}: React.LabelHTMLAttributes<HTMLLabelElement>) => (
+		<label {...props}>{children}</label>
+	),
 }))
 
 vi.mock('@/components/ui/alert', () => ({
-	Alert: ({
-		children,
-		...props
-	}: React.HTMLAttributes<HTMLDivElement>) => <div {...props}>{children}</div>,
+	Alert: ({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+		<div {...props}>{children}</div>
+	),
 	AlertTitle: ({
 		children,
 		...props
@@ -97,7 +100,7 @@ vi.mock('@/components/ui/alert', () => ({
 
 vi.mock('framer-motion', () => {
 	function createMotionElement(tag: string) {
-		return ({
+		return function MotionElement({
 			children,
 			variants: _variants,
 			initial: _initial,
@@ -106,8 +109,9 @@ vi.mock('framer-motion', () => {
 			whileHover: _whileHover,
 			whileTap: _whileTap,
 			...props
-		}: Record<string, unknown> & { children?: React.ReactNode }) =>
-			React.createElement(tag, props, children)
+		}: Record<string, unknown> & { children?: React.ReactNode }) {
+			return React.createElement(tag, props, children)
+		}
 	}
 
 	return {
@@ -175,7 +179,9 @@ describe('Auth entry pages', () => {
 		fireEvent.change(screen.getByLabelText('Password'), {
 			target: { value: 'password123' },
 		})
-		const loginForm = screen.getByRole('button', { name: 'Sign in' }).closest('form')
+		const loginForm = screen
+			.getByRole('button', { name: 'Sign in' })
+			.closest('form')
 		expect(loginForm).not.toBeNull()
 		fireEvent.submit(loginForm!)
 
@@ -449,6 +455,8 @@ describe('Auth entry pages', () => {
 		expect(
 			screen.queryByRole('button', { name: 'Create account' })
 		).not.toBeInTheDocument()
-		expect(screen.queryByRole('button', { name: 'Google' })).not.toBeInTheDocument()
+		expect(
+			screen.queryByRole('button', { name: 'Google' })
+		).not.toBeInTheDocument()
 	})
 })

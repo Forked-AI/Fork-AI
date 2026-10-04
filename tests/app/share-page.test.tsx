@@ -164,10 +164,9 @@ describe('SharePage', () => {
 		})
 		render(view)
 
-		expect(screen.getByTestId('share-open-in-fork-ai-floating-cta')).toHaveAttribute(
-			'href',
-			'/login?next=%2Fshare%2Ftoken-1%3FopenInChat%3D1'
-		)
+		expect(
+			screen.getByTestId('share-open-in-fork-ai-floating-cta')
+		).toHaveAttribute('href', '/login?next=%2Fshare%2Ftoken-1%3FopenInChat%3D1')
 	})
 
 	it('redirects signed-in owners straight to the original chat when openInChat is requested', async () => {

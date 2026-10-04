@@ -1,18 +1,18 @@
 'use client'
 
 import {
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
 } from '@/components/ui/command'
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
 } from '@/components/ui/dialog'
 import { History, Loader2, MessageSquare } from 'lucide-react'
 import { useRouter } from 'next/navigation'

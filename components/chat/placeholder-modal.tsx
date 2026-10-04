@@ -31,7 +31,9 @@ export function PlaceholderModal({
 				<div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full border border-border/50 bg-sidebar">
 					<Icon className="h-8 w-8 text-muted-foreground" />
 				</div>
-				<h3 className="mb-2 text-lg font-medium text-foreground">Coming Soon</h3>
+				<h3 className="mb-2 text-lg font-medium text-foreground">
+					Coming Soon
+				</h3>
 				<p className="mx-auto max-w-xs text-sm text-muted-foreground">
 					This feature is currently under development and will be available in
 					an upcoming release.

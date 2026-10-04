@@ -71,7 +71,10 @@ function getExpiryLabel(createdAt: string, expiresAt: string | null) {
 
 	const created = new Date(createdAt).getTime()
 	const expires = new Date(expiresAt).getTime()
-	const diffDays = Math.max(0, Math.round((expires - created) / (1000 * 60 * 60 * 24)))
+	const diffDays = Math.max(
+		0,
+		Math.round((expires - created) / (1000 * 60 * 60 * 24))
+	)
 
 	if (diffDays <= 14) return '7 days'
 	return '30 days'
@@ -109,7 +112,11 @@ export function ChatSharesPage() {
 				| null
 
 			if (!response.ok) {
-				throw new Error(payload && 'error' in payload ? payload.error : 'Failed to load shares.')
+				throw new Error(
+					payload && 'error' in payload
+						? payload.error
+						: 'Failed to load shares.'
+				)
 			}
 
 			const nextShares =
@@ -158,7 +165,9 @@ export function ChatSharesPage() {
 					window.clearTimeout(copiedTimeoutRef.current)
 				}
 				copiedTimeoutRef.current = window.setTimeout(() => {
-					setCopiedToken((current) => (current === share.shareToken ? null : current))
+					setCopiedToken((current) =>
+						current === share.shareToken ? null : current
+					)
 				}, 1800)
 				toast({
 					title: 'Link copied',
@@ -180,16 +189,18 @@ export function ChatSharesPage() {
 			const previousShares = shares
 			setRevokingToken(share.shareToken)
 			setShares((current) => current.filter((item) => item.id !== share.id))
-			setLoadState((current) => (previousShares.length === 1 ? 'empty' : current))
+			setLoadState((current) =>
+				previousShares.length === 1 ? 'empty' : current
+			)
 
 			try {
 				const response = await fetch(`/api/share/${share.shareToken}`, {
 					method: 'DELETE',
 					credentials: 'include',
 				})
-				const payload = (await response.json().catch(() => null)) as
-					| { error?: string }
-					| null
+				const payload = (await response.json().catch(() => null)) as {
+					error?: string
+				} | null
 
 				if (!response.ok) {
 					throw new Error(payload?.error ?? 'Failed to revoke this share.')
@@ -205,7 +216,9 @@ export function ChatSharesPage() {
 				toast({
 					title: 'Failed to revoke',
 					description:
-						error instanceof Error ? error.message : 'Failed to revoke this share.',
+						error instanceof Error
+							? error.message
+							: 'Failed to revoke this share.',
 					variant: 'destructive',
 				})
 			} finally {
@@ -235,11 +248,15 @@ export function ChatSharesPage() {
 							Manage shared links
 						</h1>
 						<p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-							Review every active public share, copy its URL, inspect its source thread,
-							and revoke access when it should no longer stay public.
+							Review every active public share, copy its URL, inspect its source
+							thread, and revoke access when it should no longer stay public.
 						</p>
 					</div>
-					<Button asChild variant="outline" className="border-primary/20 hover:border-primary/40">
+					<Button
+						asChild
+						variant="outline"
+						className="border-primary/20 hover:border-primary/40"
+					>
 						<Link href="/chat">
 							<Link2 className="h-4 w-4" />
 							Back to chat
@@ -278,8 +295,8 @@ export function ChatSharesPage() {
 							</EmptyMedia>
 							<EmptyTitle>Sign in to manage shares</EmptyTitle>
 							<EmptyDescription>
-								Public share links belong to your account, so you need to sign in before
-								you can review or revoke them.
+								Public share links belong to your account, so you need to sign
+								in before you can review or revoke them.
 							</EmptyDescription>
 						</EmptyHeader>
 						<EmptyContent>
@@ -293,7 +310,10 @@ export function ChatSharesPage() {
 				{loadState === 'error' ? (
 					<Empty className="border-destructive/25 bg-destructive/5">
 						<EmptyHeader>
-							<EmptyMedia variant="icon" className="bg-destructive/10 text-destructive">
+							<EmptyMedia
+								variant="icon"
+								className="bg-destructive/10 text-destructive"
+							>
 								<RefreshCw className="h-5 w-5" />
 							</EmptyMedia>
 							<EmptyTitle>Unable to load shares</EmptyTitle>
@@ -318,8 +338,8 @@ export function ChatSharesPage() {
 							</EmptyMedia>
 							<EmptyTitle>No active shares yet</EmptyTitle>
 							<EmptyDescription>
-								Create a share from any conversation and it will appear here with copy,
-								open, and revoke controls.
+								Create a share from any conversation and it will appear here
+								with copy, open, and revoke controls.
 							</EmptyDescription>
 						</EmptyHeader>
 						<EmptyContent>
@@ -335,7 +355,8 @@ export function ChatSharesPage() {
 						<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/50 bg-card/40 px-4 py-3">
 							<div>
 								<p className="text-sm font-medium text-foreground">
-									{shareCards.length} active owner link{shareCards.length === 1 ? '' : 's'}
+									{shareCards.length} active owner link
+									{shareCards.length === 1 ? '' : 's'}
 								</p>
 								<p className="text-xs text-muted-foreground">
 									Expired links stay visible until you revoke them.
@@ -365,7 +386,9 @@ export function ChatSharesPage() {
 									<CardHeader className="gap-3">
 										<div className="flex flex-wrap items-start justify-between gap-3">
 											<div className="min-w-0 space-y-1">
-												<CardTitle className="truncate text-base">{share.title}</CardTitle>
+												<CardTitle className="truncate text-base">
+													{share.title}
+												</CardTitle>
 												<CardDescription className="truncate">
 													From {share.conversationTitle}
 												</CardDescription>
@@ -385,9 +408,15 @@ export function ChatSharesPage() {
 									</CardHeader>
 									<CardContent className="space-y-4">
 										<div className="grid gap-3 sm:grid-cols-2">
-											<ShareMeta label="Messages" value={`${share.messageCount}`} />
+											<ShareMeta
+												label="Messages"
+												value={`${share.messageCount}`}
+											/>
 											<ShareMeta label="Views" value={`${share.accessCount}`} />
-											<ShareMeta label="Created" value={formatDate(share.createdAt)} />
+											<ShareMeta
+												label="Created"
+												value={formatDate(share.createdAt)}
+											/>
 											<ShareMeta label="Expiry" value={share.expiryLabel} />
 										</div>
 										<div className="rounded-xl border border-border/40 bg-sidebar/30 p-3">
@@ -407,7 +436,9 @@ export function ChatSharesPage() {
 												onClick={() => void handleCopy(share)}
 											>
 												<Copy className="h-4 w-4" />
-												{copiedToken === share.shareToken ? 'Copied' : 'Copy link'}
+												{copiedToken === share.shareToken
+													? 'Copied'
+													: 'Copy link'}
 											</Button>
 											<Button asChild variant="outline" size="sm">
 												<a

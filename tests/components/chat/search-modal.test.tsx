@@ -25,7 +25,9 @@ function buildConversation(id: string, title: string) {
 	}
 }
 
-function buildConversationsResponse(conversations: ReturnType<typeof buildConversation>[]) {
+function buildConversationsResponse(
+	conversations: ReturnType<typeof buildConversation>[]
+) {
 	return new Response(
 		JSON.stringify({
 			conversations,
@@ -157,9 +159,9 @@ describe('SearchModal request lifecycle', () => {
 		expect(pendingRequests.has('beta')).toBe(true)
 
 		await act(async () => {
-			pendingRequests
-				.get('beta')
-				?.(buildConversationsResponse([buildConversation('c-2', 'Beta chat')]))
+			pendingRequests.get('beta')?.(
+				buildConversationsResponse([buildConversation('c-2', 'Beta chat')])
+			)
 			await Promise.resolve()
 		})
 		expect(
@@ -169,9 +171,9 @@ describe('SearchModal request lifecycle', () => {
 		).toBeInTheDocument()
 
 		await act(async () => {
-			pendingRequests
-				.get('alpha')
-				?.(buildConversationsResponse([buildConversation('c-1', 'Alpha chat')]))
+			pendingRequests.get('alpha')?.(
+				buildConversationsResponse([buildConversation('c-1', 'Alpha chat')])
+			)
 			await Promise.resolve()
 		})
 

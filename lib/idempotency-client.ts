@@ -7,8 +7,7 @@ function fallbackRandomId() {
 }
 
 export function createIdempotencyKey(scope?: string) {
-	const randomId =
-		globalThis.crypto?.randomUUID?.() ?? fallbackRandomId();
+	const randomId = globalThis.crypto?.randomUUID?.() ?? fallbackRandomId();
 
 	return scope ? `${scope}:${randomId}` : randomId;
 }

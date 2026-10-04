@@ -286,8 +286,11 @@ export function verifyPresetCompliance(preset: ThemePreset): boolean {
 	// Test text against background
 	const textBgContrast = getContrastRatio(preset.text, preset.background);
 	// Test primary against background
-	const primaryBgContrast = getContrastRatio(preset.primary, preset.background);
-	
+	const primaryBgContrast = getContrastRatio(
+		preset.primary,
+		preset.background
+	);
+
 	// WCAG AA requires 4.5:1 for normal text, 3:1 for large text/UI
 	return textBgContrast >= 4.5 && primaryBgContrast >= 3;
 }

@@ -15,47 +15,50 @@ gsap.registerPlugin(ScrollTrigger)
 export function ScrollCanvas() {
 	const svgRef = useRef<SVGSVGElement>(null)
 
-	useGSAP(() => {
-		const mm = gsap.matchMedia()
+	useGSAP(
+		() => {
+			const mm = gsap.matchMedia()
 
-		mm.add('(min-width: 768px)', () => {
-			// Paths drift on scroll at different rates for depth
-			gsap.to('.sc-path-slow', {
-				attr: { transform: 'translate(0, -80)' },
-				ease: 'none',
-				scrollTrigger: {
-					trigger: 'body',
-					start: 'top top',
-					end: 'bottom top',
-					scrub: 2,
-				},
+			mm.add('(min-width: 768px)', () => {
+				// Paths drift on scroll at different rates for depth
+				gsap.to('.sc-path-slow', {
+					attr: { transform: 'translate(0, -80)' },
+					ease: 'none',
+					scrollTrigger: {
+						trigger: 'body',
+						start: 'top top',
+						end: 'bottom top',
+						scrub: 2,
+					},
+				})
+
+				gsap.to('.sc-path-medium', {
+					attr: { transform: 'translate(0, -160)' },
+					ease: 'none',
+					scrollTrigger: {
+						trigger: 'body',
+						start: 'top top',
+						end: 'bottom top',
+						scrub: 1.5,
+					},
+				})
+
+				gsap.to('.sc-path-fast', {
+					attr: { transform: 'translate(30, -240)' },
+					ease: 'none',
+					scrollTrigger: {
+						trigger: 'body',
+						start: 'top top',
+						end: 'bottom top',
+						scrub: 1,
+					},
+				})
 			})
 
-			gsap.to('.sc-path-medium', {
-				attr: { transform: 'translate(0, -160)' },
-				ease: 'none',
-				scrollTrigger: {
-					trigger: 'body',
-					start: 'top top',
-					end: 'bottom top',
-					scrub: 1.5,
-				},
-			})
-
-			gsap.to('.sc-path-fast', {
-				attr: { transform: 'translate(30, -240)' },
-				ease: 'none',
-				scrollTrigger: {
-					trigger: 'body',
-					start: 'top top',
-					end: 'bottom top',
-					scrub: 1,
-				},
-			})
-		})
-
-		return () => mm.revert()
-	}, { scope: svgRef })
+			return () => mm.revert()
+		},
+		{ scope: svgRef }
+	)
 
 	return (
 		<svg

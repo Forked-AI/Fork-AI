@@ -21,7 +21,7 @@ export default function WaitlistWelcomeEmail({
 	return (
 		<Html>
 			<Head />
-			<Preview>You're on the Fork.AI early access list! 🎉</Preview>
+			<Preview>You&apos;re on the Fork.AI early access list! 🎉</Preview>
 			<Body style={main}>
 				<Container style={container}>
 					<Section style={logoSection}>
@@ -34,11 +34,11 @@ export default function WaitlistWelcomeEmail({
 
 					<Text style={paragraph}>
 						Thank you for joining the <strong>Fork.AI</strong> early access
-						waitlist! We're thrilled to have you on board.
+						waitlist! We&apos;re thrilled to have you on board.
 					</Text>
 
 					<Text style={paragraph}>
-						You've secured your spot with:{' '}
+						You&apos;ve secured your spot with:{' '}
 						<Link href={`mailto:${email}`} style={link}>
 							{email}
 						</Link>
@@ -49,16 +49,16 @@ export default function WaitlistWelcomeEmail({
 							<strong>What happens next?</strong>
 						</Text>
 						<Text style={highlightText}>
-							• We'll notify you as soon as early access opens
+							• We&apos;ll notify you as soon as early access opens
 							<br />
-							• You'll get exclusive first access to new features
+							• You&apos;ll get exclusive first access to new features
 							<br />• Early supporters get special perks!
 						</Text>
 					</Section>
 
 					<Text style={paragraph}>
-						Stay tuned for updates. We're working hard to bring you something
-						amazing.
+						Stay tuned for updates. We&apos;re working hard to bring you
+						something amazing.
 					</Text>
 
 					<Text style={signature}>
@@ -71,7 +71,7 @@ export default function WaitlistWelcomeEmail({
 
 					<Text style={footer}>
 						You received this email because you signed up for Fork.AI early
-						access. If this wasn't you, you can safely ignore this email.
+						access. If this wasn&apos;t you, you can safely ignore this email.
 					</Text>
 				</Container>
 			</Body>

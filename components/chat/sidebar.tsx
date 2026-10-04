@@ -72,10 +72,8 @@ export function Sidebar() {
 	const [compactMode, setCompactMode] = useState(false)
 	const [isHovered, setIsHovered] = useState(false)
 
-	const {
-		conversations: pinnedConversations,
-		isLoading: pinnedLoading,
-	} = useConversations({ limit: 100, pinned: true, enabled: !!user })
+	const { conversations: pinnedConversations, isLoading: pinnedLoading } =
+		useConversations({ limit: 100, pinned: true, enabled: !!user })
 
 	const {
 		conversations: recentConversations,
@@ -296,9 +294,7 @@ export function Sidebar() {
 					<button
 						onClick={handleNewChat}
 						className={`group flex w-full items-center rounded-md border border-transparent bg-sidebar-accent/50 text-sm font-medium text-foreground transition-all hover:border-border hover:bg-sidebar-accent ${
-							isSidebarCollapsed
-								? 'justify-center p-2.5'
-								: 'gap-3 px-3 py-2.5'
+							isSidebarCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
 						}`}
 						title={isSidebarCollapsed ? 'New Discussion' : undefined}
 					>

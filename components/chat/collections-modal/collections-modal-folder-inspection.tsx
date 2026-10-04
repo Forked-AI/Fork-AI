@@ -27,16 +27,23 @@ import {
 	Search,
 	SortAsc,
 } from 'lucide-react'
-import type { DateFilter, SortOrder, useCollectionsModalController } from './use-collections-modal-controller'
+import type {
+	DateFilter,
+	SortOrder,
+	useCollectionsModalController,
+} from './use-collections-modal-controller'
 
 const MENU_CONTENT_CLASSNAME = 'bg-popover border-border/50 w-48'
 const MENU_STYLES = {
 	itemClassName: 'text-white hover:bg-white/10',
-	destructiveItemClassName: 'text-red-400 hover:bg-red-500/10 hover:text-red-400',
+	destructiveItemClassName:
+		'text-red-400 hover:bg-red-500/10 hover:text-red-400',
 	submenuContentClassName: 'bg-popover border-border/50',
 }
 
-type CollectionsModalController = ReturnType<typeof useCollectionsModalController>
+type CollectionsModalController = ReturnType<
+	typeof useCollectionsModalController
+>
 
 export function CollectionsModalFolderInspection({
 	controller,
@@ -189,7 +196,8 @@ export function CollectionsModalFolderInspection({
 						<input
 							type="checkbox"
 							checked={
-								controller.selectedChats.size === controller.filteredChats.length &&
+								controller.selectedChats.size ===
+									controller.filteredChats.length &&
 								controller.filteredChats.length > 0
 							}
 							onChange={controller.handleSelectAll}
@@ -272,7 +280,11 @@ export function CollectionsModalFolderInspection({
 												align="end"
 												className={MENU_CONTENT_CLASSNAME}
 											>
-												{renderMenuActions('dropdown', chatActions, MENU_STYLES)}
+												{renderMenuActions(
+													'dropdown',
+													chatActions,
+													MENU_STYLES
+												)}
 											</DropdownMenuContent>
 										</DropdownMenu>
 									</div>
@@ -296,12 +308,14 @@ export function CollectionsModalFolderInspection({
 				)}
 			</div>
 
-			{controller.folderPagination && controller.folderPagination.totalPages > 1 ? (
+			{controller.folderPagination &&
+			controller.folderPagination.totalPages > 1 ? (
 				<div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
 					<p className="text-xs text-gray-500">
 						Page {controller.folderPagination.page} of{' '}
-						{controller.folderPagination.totalPages} • {controller.totalFolderChats}{' '}
-						chat{controller.totalFolderChats !== 1 ? 's' : ''}
+						{controller.folderPagination.totalPages} •{' '}
+						{controller.totalFolderChats} chat
+						{controller.totalFolderChats !== 1 ? 's' : ''}
 					</p>
 					<div className="flex items-center gap-2">
 						<Button

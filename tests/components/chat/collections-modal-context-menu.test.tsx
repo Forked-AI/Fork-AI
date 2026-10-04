@@ -55,9 +55,18 @@ vi.mock('@/hooks/use-collections', () => ({
 		isLoading: false,
 		error: null,
 	}),
-	useCreateCollection: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
-	useUpdateCollection: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
-	useDeleteCollection: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
+	useCreateCollection: () => ({
+		mutateAsync: mockMutateAsync,
+		isPending: false,
+	}),
+	useUpdateCollection: () => ({
+		mutateAsync: mockMutateAsync,
+		isPending: false,
+	}),
+	useDeleteCollection: () => ({
+		mutateAsync: mockMutateAsync,
+		isPending: false,
+	}),
 }))
 
 vi.mock('@/hooks/use-conversations', () => ({
@@ -187,7 +196,9 @@ describe('CollectionsModal context menus', () => {
 			])
 		})
 
-		await user.click(within(getLastMenu()!).getByRole('menuitem', { name: 'Rename' }))
+		await user.click(
+			within(getLastMenu()!).getByRole('menuitem', { name: 'Rename' })
+		)
 		expect(screen.getByDisplayValue('Alpha')).toBeInTheDocument()
 
 		fireEvent.contextMenu(screen.getByText('Beta'))

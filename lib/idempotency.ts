@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { getRequestFingerprint, hashIdentity } from "@/lib/request-identity";
-import { logServerError, logServerInfo, logServerWarning } from "@/lib/server-safe-log";
+import {
+	logServerError,
+	logServerInfo,
+	logServerWarning,
+} from "@/lib/server-safe-log";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -32,9 +36,18 @@ interface StoredIdempotencyRecord {
 }
 
 interface IdempotencyRecordDelegate {
-	create(args: { data: Record<string, unknown> }): Promise<StoredIdempotencyRecord>;
+	create(args: {
+		data: Record<string, unknown>;
+	}): Promise<StoredIdempotencyRecord>;
 	findUnique(args: {
-		where: { scope_actorKey_key?: { scope: string; actorKey: string; key: string }; id?: string };
+		where: {
+			scope_actorKey_key?: {
+				scope: string;
+				actorKey: string;
+				key: string;
+			};
+			id?: string;
+		};
 	}): Promise<StoredIdempotencyRecord | null>;
 	update(args: {
 		where: { id: string };
@@ -44,7 +57,9 @@ interface IdempotencyRecordDelegate {
 		where: Record<string, unknown>;
 		data: Record<string, unknown>;
 	}): Promise<{ count: number }>;
-	deleteMany(args: { where: Record<string, unknown> }): Promise<{ count: number }>;
+	deleteMany(args: {
+		where: Record<string, unknown>;
+	}): Promise<{ count: number }>;
 }
 
 const idempotencyRecordDelegate = () =>
@@ -84,7 +99,9 @@ export interface BeginIdempotencyOptions {
 	requestInput: unknown;
 	lockSeconds?: number;
 	ttlSeconds?: number;
-	replayResponse?: (record: StoredIdempotencyRecord) => Response | Promise<Response>;
+	replayResponse?: (
+		record: StoredIdempotencyRecord
+	) => Response | Promise<Response>;
 }
 
 export interface IdempotentJsonResult {
@@ -178,7 +195,8 @@ function buildActiveRecord(
 				where: { id: record.id },
 				data: {
 					status,
-					responseStatus: options.status ?? (status === "failed" ? 500 : 200),
+					responseStatus:
+						options.status ?? (status === "failed" ? 500 : 200),
 					responseBody: body,
 					resourceType: options.resourceType ?? null,
 					resourceId: options.resourceId ?? null,
@@ -234,7 +252,10 @@ export function getUserIdempotencyActorKey(userId: string) {
 	return `user:${userId}`;
 }
 
-export function getRequestIdempotencyActorKey(request: Request, scope = "request") {
+export function getRequestIdempotencyActorKey(
+	request: Request,
+	scope = "request"
+) {
 	return `${scope}:${getRequestFingerprint(request)}`;
 }
 

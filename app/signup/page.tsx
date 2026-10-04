@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { authClient } from '@/lib/auth-client'
-import { buildPreservedNextQuery, resolveAuthCallbackPath } from '@/lib/auth-redirect'
+import {
+	buildPreservedNextQuery,
+	resolveAuthCallbackPath,
+} from '@/lib/auth-redirect'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -94,7 +97,9 @@ function getPasswordError(password: string) {
 function getValidationErrors(formData: SignupFormData): SignupValidationErrors {
 	return {
 		name: normalizeName(formData.name) ? '' : NAME_REQUIRED_MESSAGE,
-		email: isValidEmail(normalizeEmail(formData.email)) ? '' : INVALID_EMAIL_MESSAGE,
+		email: isValidEmail(normalizeEmail(formData.email))
+			? ''
+			: INVALID_EMAIL_MESSAGE,
 		password: getPasswordError(formData.password),
 		confirmPassword:
 			formData.password === formData.confirmPassword
@@ -132,9 +137,10 @@ async function fetchEmailAvailability(
 			body: JSON.stringify({ email }),
 			signal,
 		})
-		const payload = (await response.json().catch(() => null)) as
-			| { available?: boolean; error?: string }
-			| null
+		const payload = (await response.json().catch(() => null)) as {
+			available?: boolean
+			error?: string
+		} | null
 
 		if (response.ok && payload?.available) {
 			return { status: 'available' }
@@ -166,22 +172,24 @@ async function fetchEmailAvailability(
 export default function SignupPage() {
 	const searchParams = useSearchParams()
 	const [formData, setFormData] = useState(INITIAL_FORM_DATA)
-	const [touchedFields, setTouchedFields] =
-		useState<SignupTouchedFields>(INITIAL_TOUCHED_FIELDS)
+	const [touchedFields, setTouchedFields] = useState<SignupTouchedFields>(
+		INITIAL_TOUCHED_FIELDS
+	)
 	const [hasSubmitted, setHasSubmitted] = useState(false)
 	const [isLoading, setIsLoading] = useState(false)
 	const [formError, setFormError] = useState('')
 	const [successEmail, setSuccessEmail] = useState('')
-	const [emailAvailability, setEmailAvailability] = useState<EmailAvailabilityState>(
-		{
+	const [emailAvailability, setEmailAvailability] =
+		useState<EmailAvailabilityState>({
 			status: 'idle',
 			email: '',
-		}
-	)
+		})
 
 	const callbackURL = resolveAuthCallbackPath(searchParams.get('next'))
 	const preservedNextQuery = buildPreservedNextQuery(searchParams.get('next'))
-	const emailCheckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const emailCheckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+		null
+	)
 	const emailCheckAbortRef = useRef<AbortController | null>(null)
 	const emailCheckRequestIdRef = useRef(0)
 
@@ -218,7 +226,8 @@ export default function SignupPage() {
 			emailStatusMessage = emailAvailability.message || EMAIL_TAKEN_MESSAGE
 			emailStatusClassName = 'text-red-400'
 		} else if (emailAvailability.status === 'error') {
-			emailStatusMessage = emailAvailability.message || EMAIL_CHECK_ERROR_MESSAGE
+			emailStatusMessage =
+				emailAvailability.message || EMAIL_CHECK_ERROR_MESSAGE
 			emailStatusClassName = 'text-amber-300'
 		}
 	}
@@ -280,7 +289,10 @@ export default function SignupPage() {
 			return true
 		}
 
-		if (emailAvailability.email === email && emailAvailability.status === 'taken') {
+		if (
+			emailAvailability.email === email &&
+			emailAvailability.status === 'taken'
+		) {
 			return false
 		}
 
@@ -730,14 +742,15 @@ export default function SignupPage() {
 												disabled={isLoading}
 												className="w-full bg-white text-black hover:bg-white/90 font-medium py-3 rounded-xl transition-all shadow-lg shadow-white/10 hover:shadow-white/20"
 											>
-												{isLoading
-													? 'Creating account...'
-													: 'Create account'}
+												{isLoading ? 'Creating account...' : 'Create account'}
 											</Button>
 										</motion.div>
 									</form>
 
-									<motion.div variants={itemVariants} className="mt-6 text-center">
+									<motion.div
+										variants={itemVariants}
+										className="mt-6 text-center"
+									>
 										<p className="text-muted-foreground">
 											Already have an account?{' '}
 											<Link

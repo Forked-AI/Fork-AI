@@ -47,8 +47,14 @@ function createPreviewResponse(): SharePreviewResponse {
 				model: 'mistral-large-latest',
 				createdAt: '2026-04-07T10:00:00.000Z',
 				orderIndex: 1,
-				originalContent: Array.from({ length: 12 }, (_, index) => `Long line ${index + 1}`).join('\n'),
-				maskedContent: Array.from({ length: 12 }, (_, index) => `Long line ${index + 1}`).join('\n'),
+				originalContent: Array.from(
+					{ length: 12 },
+					(_, index) => `Long line ${index + 1}`
+				).join('\n'),
+				maskedContent: Array.from(
+					{ length: 12 },
+					(_, index) => `Long line ${index + 1}`
+				).join('\n'),
 				findings: [],
 				approvedFindingIds: [],
 			},
@@ -110,7 +116,9 @@ describe('SelectiveShareModal', () => {
 		expect(scrollArea).toBeInTheDocument()
 		expect(longBody.className).toContain('max-h-40')
 		expect(shortBody.className).not.toContain('max-h-40')
-		expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument()
+		expect(
+			screen.getByRole('button', { name: 'Show more' })
+		).toBeInTheDocument()
 		expect(scrollArea.contains(summaryHeading)).toBe(false)
 	})
 
@@ -126,7 +134,9 @@ describe('SelectiveShareModal', () => {
 		await user.click(toggle)
 
 		expect(longBody.className).not.toContain('max-h-40')
-		expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument()
+		expect(
+			screen.getByRole('button', { name: 'Show less' })
+		).toBeInTheDocument()
 
 		await user.click(screen.getByRole('button', { name: 'Show less' }))
 
@@ -138,10 +148,14 @@ describe('SelectiveShareModal', () => {
 		renderModal()
 
 		const longCard = await screen.findByTestId('share-preview-card-long')
-		await user.click(within(longCard).getByRole('button', { name: 'Redact Message' }))
+		await user.click(
+			within(longCard).getByRole('button', { name: 'Redact Message' })
+		)
 
 		await waitFor(() => {
-			expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+			expect(
+				screen.queryByRole('button', { name: 'Show more' })
+			).not.toBeInTheDocument()
 		})
 		expect(screen.getByText('[Message redacted by author]')).toBeInTheDocument()
 	})
@@ -172,7 +186,9 @@ describe('SelectiveShareModal', () => {
 			/>
 		)
 
-		await user.click(await screen.findByRole('button', { name: 'Auto-complete' }))
+		await user.click(
+			await screen.findByRole('button', { name: 'Auto-complete' })
+		)
 
 		expect(onAutoCompletePairs).toHaveBeenCalledWith(['user-parent'])
 	})
@@ -197,11 +213,12 @@ describe('SelectiveShareModal', () => {
 
 		renderModal()
 
-		await user.click(await screen.findByRole('button', { name: 'Publish Share Link' }))
-
-		expect(await screen.findByRole('link', { name: 'Manage shares' })).toHaveAttribute(
-			'href',
-			'/chat/shares'
+		await user.click(
+			await screen.findByRole('button', { name: 'Publish Share Link' })
 		)
+
+		expect(
+			await screen.findByRole('link', { name: 'Manage shares' })
+		).toHaveAttribute('href', '/chat/shares')
 	})
 })

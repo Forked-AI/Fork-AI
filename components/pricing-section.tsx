@@ -71,33 +71,40 @@ export function PricingSection() {
 		}
 	}, [session])
 
-	useGSAP(() => {
-		// Parallax background orbs
-		gsap.to('.pricing-orb-1', {
-			y: -150,
-			ease: 'none',
-			scrollTrigger: {
-				trigger: containerRef.current,
-				start: 'top bottom',
-				end: 'bottom top',
-				scrub: 1,
-			},
-		})
+	useGSAP(
+		() => {
+			// Parallax background orbs
+			gsap.to('.pricing-orb-1', {
+				y: -150,
+				ease: 'none',
+				scrollTrigger: {
+					trigger: containerRef.current,
+					start: 'top bottom',
+					end: 'bottom top',
+					scrub: 1,
+				},
+			})
 
-		gsap.to('.pricing-orb-2', {
-			y: -250,
-			ease: 'none',
-			scrollTrigger: {
-				trigger: containerRef.current,
-				start: 'top bottom',
-				end: 'bottom top',
-				scrub: 1.5,
-			},
-		})
-	}, { scope: containerRef })
+			gsap.to('.pricing-orb-2', {
+				y: -250,
+				ease: 'none',
+				scrollTrigger: {
+					trigger: containerRef.current,
+					start: 'top bottom',
+					end: 'bottom top',
+					scrub: 1.5,
+				},
+			})
+		},
+		{ scope: containerRef }
+	)
 
 	return (
-		<section id="pricing" ref={containerRef} className="relative py-24 px-4 overflow-hidden">
+		<section
+			id="pricing"
+			ref={containerRef}
+			className="relative py-24 px-4 overflow-hidden"
+		>
 			{/* Ambient Parallax Background Shapes */}
 			<div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0">
 				<div className="pricing-orb-1 absolute top-[20%] -left-[10%] w-[40rem] h-[40rem] rounded-full bg-blue-500/10 blur-[100px]" />
@@ -132,7 +139,6 @@ export function PricingSection() {
 						Start free with our ad-supported plan, or upgrade for an ad-free
 						power user experience. No credit card required.
 					</p>
-
 				</motion.div>
 
 				<PricingCards currentTier={currentTier} className="max-w-5xl mx-auto" />
@@ -146,7 +152,7 @@ export function PricingSection() {
 					className="text-center mt-16"
 				>
 					<p className="text-white/60 mb-4">
-						Need a custom solution? We're here to help.
+						Need a custom solution? We&apos;re here to help.
 					</p>
 					<motion.button
 						whileHover={{ scale: 1.05, x: 5 }}

@@ -65,9 +65,9 @@ describe('ForkPlaygroundModal', () => {
 		)
 
 		await waitFor(() => {
-			expect(screen.getByTestId('fork-playground-message-count')).toHaveTextContent(
-				'2'
-			)
+			expect(
+				screen.getByTestId('fork-playground-message-count')
+			).toHaveTextContent('2')
 		})
 		expect(
 			screen.getByTestId('fork-playground-fork-path-count')
@@ -152,6 +152,8 @@ describe('ForkPlaygroundModal', () => {
 			/>
 		)
 
-		expect(await screen.findByText('Conversation not found')).toBeInTheDocument()
+		expect(
+			await screen.findByText('Conversation not found')
+		).toBeInTheDocument()
 	})
 })

@@ -68,7 +68,9 @@ export async function PATCH(request: NextRequest) {
 			);
 		}
 
-		const messageById = new Map(messages.map((message) => [message.id, message]));
+		const messageById = new Map(
+			messages.map((message) => [message.id, message])
+		);
 		const updatesToPersist = updates.filter((update: any) => {
 			const existing = messageById.get(update.id);
 
