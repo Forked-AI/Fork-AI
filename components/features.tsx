@@ -140,12 +140,12 @@ const STEPS = [
 		icon: ArrowLeftRight,
 		tag: 'Multi-Model',
 		title: 'Swap models\nmid-flow.',
-		body: 'Different models excel at different tasks. Switch GPT-4, Mistral, or Claude on any branch—compare responses on the same context with zero re-explaining.',
+		body: 'Different models excel at different tasks. Switch available Mistral models on any branch—compare responses on the same context with zero re-explaining.',
 		visual: (
 			<div className="flex items-end gap-3 w-full max-w-[240px]">
 				{[
 					{
-						name: 'GPT-4',
+						name: 'Small',
 						h: 'h-20',
 						color: 'from-green-500/25 to-emerald-500/10',
 					},
@@ -156,7 +156,7 @@ const STEPS = [
 						active: true,
 					},
 					{
-						name: 'Claude',
+						name: 'Large',
 						h: 'h-16',
 						color: 'from-amber-300/25 to-yellow-500/10',
 					},
@@ -437,9 +437,9 @@ export function Features() {
 							<div className="features-subtext space-y-5">
 								<p className="text-lg leading-relaxed text-white/60">
 									ForkAI is a multi-AI chat platform and AI workspace for people
-									who need more than one linear conversation. It keeps ChatGPT,
-									Claude, Gemini, and other models in one focused place so your
-									context stays intact.
+									who need more than one linear conversation. It keeps available
+									Mistral models in one focused place so your context stays
+									intact.
 								</p>
 								<p className="max-w-xl text-base leading-7 text-white/45">
 									Branching conversations let you explore alternatives without
@@ -644,13 +644,13 @@ export function Features() {
 											<p className="mb-3 text-xs text-white/50">Test models</p>
 											<div className="mb-3 grid grid-cols-3 gap-1.5 text-center text-[10px] font-semibold">
 												<span className="rounded-lg bg-emerald-300/10 px-1.5 py-1.5 text-emerald-100/70">
-													GPT
+													Small
 												</span>
 												<span className="rounded-lg bg-orange-400/10 px-1.5 py-1.5 text-orange-200/70">
 													Mistral
 												</span>
 												<span className="rounded-lg bg-amber-300/10 px-1.5 py-1.5 text-amber-100/70">
-													Claude
+													Large
 												</span>
 											</div>
 											<div className="space-y-1.5">

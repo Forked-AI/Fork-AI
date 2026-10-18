@@ -33,13 +33,14 @@ describe('SEO foundation', () => {
 		})
 	})
 
-	it('describes the homepage and its multi-provider product positioning', () => {
+	it('describes the homepage using currently supported models', () => {
 		const graph = homepageSchema['@graph']
 		const types = graph.map((node) => node['@type'])
 		const serialized = JSON.stringify(homepageSchema)
 
 		expect(types).toEqual(['Organization', 'WebSite', 'WebApplication'])
-		expect(serialized).toMatch(/ChatGPT.*Claude.*Gemini/)
+		expect(serialized).toMatch(/available Mistral models/)
+		expect(serialized).not.toMatch(/ChatGPT.*Claude.*Gemini/)
 		expect(serialized).not.toMatch(/AggregateRating/)
 	})
 

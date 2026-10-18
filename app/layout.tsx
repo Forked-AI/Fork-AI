@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 		card: 'summary_large_image',
 		title: 'ForkAI – Branch, Compare & Switch AI Models in One Chat',
 		description:
-			'Free multi-AI chat platform with smart branching. Switch between ChatGPT, Claude, Gemini seamlessly. Start for free.',
+			'Free multi-AI chat platform with smart branching. Switch between available Mistral models seamlessly. Start for free.',
 		images: ['/opengraph-image'],
 		creator: '@forkai',
 	},

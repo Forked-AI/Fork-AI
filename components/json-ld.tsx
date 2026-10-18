@@ -50,7 +50,7 @@ export const homepageSchema = {
 			operatingSystem: 'Any web browser',
 			browserRequirements: 'Requires JavaScript and a modern web browser',
 			description:
-				'A multi-AI chat workspace with branching conversations, seamless model switching between ChatGPT, Claude, and Gemini, and selective sharing.',
+				'A multi-AI chat workspace with branching conversations, seamless model switching between available Mistral models, and selective sharing.',
 			isAccessibleForFree: true,
 			offers: {
 				'@type': 'Offer',
@@ -61,7 +61,7 @@ export const homepageSchema = {
 			featureList: [
 				'Branching conversations',
 				'Multi-AI model support',
-				'ChatGPT, Claude, and Gemini model comparison',
+				'Available Mistral model comparison',
 				'Selective conversation sharing',
 				'Conversation summaries',
 				'Conversation export',

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 		absolute: 'ForkAI | Multi-AI Platform & Branching Conversations',
 	},
 	description:
-		'ForkAI: Multi-AI platform with branching conversations. Compare ChatGPT, Claude, Gemini side-by-side. Fork conversations, explore paths, and unlock AI potential.',
+		'ForkAI: Multi-AI platform with branching conversations. Compare available Mistral models side-by-side. Fork conversations, explore paths, and unlock AI potential.',
 	alternates: {
 		canonical: '/',
 	},
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 		url: '/',
 		title: 'ForkAI | Multi-AI Platform & Branching Conversations',
 		description:
-			'ForkAI: Multi-AI platform with branching conversations. Compare ChatGPT, Claude, Gemini side-by-side. Fork conversations, explore paths, and unlock AI potential.',
+			'ForkAI: Multi-AI platform with branching conversations. Compare available Mistral models side-by-side. Fork conversations, explore paths, and unlock AI potential.',
 	},
 	robots: {
 		index: true,

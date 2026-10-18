@@ -312,10 +312,10 @@ export default function Hero({ showGlowSphere = true }: HeroProps) {
 				{/* Subtitle */}
 				<div className="hero-subtitle mx-auto mt-8 max-w-2xl text-center">
 					<p className="text-gray-300 text-xl leading-relaxed">
-						ForkAI is a powerful multi-AI chat platform and AI workspace.
-						Seamlessly switch between ChatGPT, Claude, and Gemini without losing
-						context. Branch conversations, organize chats, and start free—no
-						credit card required.
+						ForkAI is a powerful multi-AI chat platform and AI workspace. Switch
+						between available Mistral models without losing context. Branch
+						conversations, organize chats, and start free—no credit card
+						required.
 					</p>
 				</div>
 

@@ -10,12 +10,12 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
 	title: 'Multi-AI Chat Platform & AI Workspace',
 	description:
-		'ForkAI is a powerful multi-AI chat platform that lets you interact with ChatGPT, Claude, and Gemini in one workspace. Branch conversations, switch models, and start free today.',
+		'ForkAI is a powerful multi-AI chat platform that lets you use available Mistral models in one workspace. Branch conversations, switch models, and start free today.',
 	openGraph: {
 		title:
 			'ForkAI – The Multi-AI Chat Platform Built for Effortless Conversations',
 		description:
-			'Branch, compare, and switch between ChatGPT, Claude, and Gemini without losing context. Free to start, no credit card required.',
+			'Branch, compare, and switch between available Mistral models without losing context. Free to start, no credit card required.',
 	},
 }
 

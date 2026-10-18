@@ -28,7 +28,7 @@ export function FAQSection() {
 		{
 			question: 'Can I switch between AI models?',
 			answer:
-				'Yes! ForkAI lets you switch models on any branch instantly. You can compare responses from GPT-4, Claude, Gemini, and more on the same context without re-explaining everything.',
+				'Yes! Switch between available Mistral models on any branch using the same context. The picker reflects your plan and deployment. OpenAI is available only in enabled deployments; Claude and Gemini are not currently supported.',
 		},
 		{
 			question: 'How does privacy-first sharing work?',

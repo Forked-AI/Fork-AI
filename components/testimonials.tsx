@@ -31,7 +31,7 @@ const useCases = [
 	},
 	{
 		title: 'Engineers',
-		body: 'Compare implementation paths from ChatGPT, Claude, and Gemini on one source prompt, preserve rejected approaches, and hand reviewers the branch that contains the final rationale.',
+		body: 'Compare implementation paths from available models on one source prompt, preserve rejected approaches, and hand reviewers the branch that contains the final rationale.',
 		icon: Code2,
 	},
 	{

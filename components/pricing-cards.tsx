@@ -42,7 +42,7 @@ const pricingPlans = [
 		description: 'For power users and researchers',
 		features: [
 			'Ad-free experience',
-			'All AI models (GPT-4, Claude, Gemini)',
+			'All models enabled for your deployment',
 			'Unlimited sharing',
 			'Priority model access',
 			'Advanced summaries',
