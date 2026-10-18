@@ -5,7 +5,8 @@
 		"generated/**",
 		".data/**",
 		"playwright-report/**",
-		"test-results/**"
+		"test-results/**",
+		"output/qa-fixes/tmp/**"
 	],
 	"rules": {
 		"prettier/prettier": "error",
