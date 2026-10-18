@@ -122,11 +122,24 @@ describe('SharePage', () => {
 			]),
 			summaryData: JSON.stringify({
 				overview: 'Compact summary content',
-				keyPoints: ['One key point'],
+				keyPoints: ['One **key point**'],
 				model: 'ministral-3b-latest',
 				generatedAt: '2026-04-07T10:01:00.000Z',
 			}),
 		})
+	})
+	it('QA-014 renders emphasis in summary bullets as markup', async () => {
+		const view = await SharePage({
+			params: Promise.resolve({ token: 'token-1' }),
+			searchParams: Promise.resolve({}),
+		})
+		const { container } = render(view)
+		expect(
+			container.querySelector('[data-testid="share-summary-card"] li strong')
+		).toHaveTextContent('key point')
+		expect(
+			container.querySelector('[data-testid="share-summary-card"] li')
+		).not.toHaveTextContent('**')
 	})
 
 	it('renders the owner CTA as an exact chat deep link and keeps shared content contained', async () => {

@@ -218,7 +218,10 @@ export default async function SharePage({
 									{summary.keyPoints.map((point) => (
 										<li key={point} className="flex gap-2">
 											<span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#57FCFF]/70" />
-											<span>{point}</span>
+											<MarkdownRenderer
+												content={point}
+												className="min-w-0 [&_p]:my-0"
+											/>
 										</li>
 									))}
 								</ul>

@@ -68,7 +68,14 @@ export function detectShareMaskFindings(content: string): ShareMaskFinding[] {
 
 	const findings: ShareMaskFinding[] = [];
 	for (const pattern of MASK_PATTERNS) {
-		for (const match of content.matchAll(pattern.regex)) {
+		// Preserve offsets while preventing dates from joining nearby phone matches.
+		const searchable =
+			pattern.kind === "phone"
+				? content.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (date) =>
+						"x".repeat(date.length)
+					)
+				: content;
+		for (const match of searchable.matchAll(pattern.regex)) {
 			const value = match[0];
 			const start = match.index ?? -1;
 			if (start < 0) continue;

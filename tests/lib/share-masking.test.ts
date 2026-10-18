@@ -8,6 +8,18 @@ import {
 import { describe, expect, it } from "vitest";
 
 describe("share masking helpers", () => {
+	it("QA-013 preserves ISO dates while masking adjacent phone numbers", () => {
+		const content = "QA 2026-10-14 0912345678. Call +1 (555) 123-4567.";
+		const findings = detectShareMaskFindings(content);
+		const result = applyApprovedShareMasking(
+			content,
+			findings,
+			findings.map((f) => f.id)
+		);
+		expect(result).toContain("2026-10-14");
+		expect(result).not.toContain("0912345678");
+		expect(result).not.toContain("123-4567");
+	});
 	it("detects and masks common sensitive values", () => {
 		const content =
 			"Contact jane@example.com or +1 (555) 123-4567. Wallet 0x1234567890abcdef1234567890abcdef12345678. Token sk-1234567890abcdefghijklmnop.";
