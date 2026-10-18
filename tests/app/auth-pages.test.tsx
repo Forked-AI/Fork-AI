@@ -1,5 +1,7 @@
 import LoginPage from '@/app/login/page'
 import SignupPage from '@/app/signup/page'
+import ForgotPasswordPage from '@/app/forgot-password/page'
+import ResetPasswordPage from '@/app/reset-password/page'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
@@ -16,6 +18,8 @@ const authClientMocks = vi.hoisted(() => ({
 	signInEmail: vi.fn(),
 	signInSocial: vi.fn(),
 	signUpEmail: vi.fn(),
+	requestPasswordReset: vi.fn(),
+	resetPassword: vi.fn(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -40,6 +44,8 @@ vi.mock('next/link', () => ({
 
 vi.mock('@/lib/auth-client', () => ({
 	authClient: {
+		requestPasswordReset: authClientMocks.requestPasswordReset,
+		resetPassword: authClientMocks.resetPassword,
 		signIn: {
 			email: authClientMocks.signInEmail,
 			social: authClientMocks.signInSocial,
@@ -138,11 +144,48 @@ async function wait(ms: number) {
 }
 
 describe('Auth entry pages', () => {
+	it('QA-006 opens stable legal sections without losing the signup form', () => {
+		render(<SignupPage />)
+		expect(
+			screen.getByRole('link', { name: 'Terms of Service' })
+		).toHaveAttribute('href', '/policy#terms')
+		expect(
+			screen.getByRole('link', { name: 'Privacy Policy' })
+		).toHaveAttribute('href', '/policy#privacy')
+		expect(
+			screen.getByRole('link', { name: 'Terms of Service' })
+		).toHaveAttribute('target', '_blank')
+	})
+	it.each([
+		['login', LoginPage],
+		['signup', SignupPage],
+	] as const)(
+		'QA-009 makes unavailable GitHub explicit on %s',
+		(_name, Page) => {
+			render(<Page />)
+			expect(
+				screen.getByRole('button', { name: 'GitHub (unavailable)' })
+			).toBeDisabled()
+			expect(
+				screen.getByRole('button', { name: 'GitHub (unavailable)' })
+			).toHaveAttribute('title', expect.stringContaining('Use Google or email'))
+		}
+	)
 	beforeEach(() => {
 		mockSearchParams.value = new URLSearchParams()
 		authClientMocks.signInEmail.mockReset()
 		authClientMocks.signInSocial.mockReset()
 		authClientMocks.signUpEmail.mockReset()
+		authClientMocks.requestPasswordReset.mockReset()
+		authClientMocks.resetPassword.mockReset()
+		authClientMocks.requestPasswordReset.mockResolvedValue({
+			data: { status: true },
+			error: null,
+		})
+		authClientMocks.resetPassword.mockResolvedValue({
+			data: { status: true },
+			error: null,
+		})
 		authClientMocks.signInEmail.mockResolvedValue({})
 		authClientMocks.signInSocial.mockResolvedValue({})
 		authClientMocks.signUpEmail.mockResolvedValue({
@@ -204,6 +247,168 @@ describe('Auth entry pages', () => {
 			'href',
 			'/signup?next=%2Fshare%2Ftoken-1%3FopenInChat%3D1'
 		)
+	})
+
+	it.each([
+		[
+			'INVALID_EMAIL_OR_PASSWORD',
+			'Invalid email or password',
+			'Invalid email or password. If you signed up with Google, continue with Google or use Forgot password to set a password.',
+		],
+		[
+			'EMAIL_NOT_VERIFIED',
+			'Email not verified',
+			'Please verify your email before signing in. Check your inbox for a verification link.',
+		],
+		[
+			'FAILED_TO_CREATE_SESSION',
+			'Failed to create session',
+			'Failed to create session',
+		],
+	])(
+		'shows returned login errors for %s and normalizes email',
+		async (code, message, expected) => {
+			authClientMocks.signInEmail.mockResolvedValue({
+				data: null,
+				error: { code, message },
+			})
+			render(<LoginPage />)
+			fireEvent.change(screen.getByLabelText('Email'), {
+				target: { value: ' Owner@Example.com ' },
+			})
+			fireEvent.change(screen.getByLabelText('Password'), {
+				target: { value: 'password123' },
+			})
+			fireEvent.submit(
+				screen.getByRole('button', { name: 'Sign in' }).closest('form')!
+			)
+			expect(await screen.findByRole('alert')).toHaveTextContent(expected)
+			expect(authClientMocks.signInEmail).toHaveBeenCalledWith(
+				expect.objectContaining({ email: 'owner@example.com' })
+			)
+			expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled()
+		}
+	)
+
+	it('links to password recovery and preserves the destination', () => {
+		mockSearchParams.value = new URLSearchParams({
+			next: '/desktop/auth?client_id=forkai',
+		})
+		render(<LoginPage />)
+		expect(
+			screen.getByRole('link', { name: 'Forgot password?' })
+		).toHaveAttribute(
+			'href',
+			'/forgot-password?next=%2Fdesktop%2Fauth%3Fclient_id%3Dforkai'
+		)
+	})
+
+	it('requests a reset link on the current origin and shows a generic confirmation', async () => {
+		mockSearchParams.value = new URLSearchParams({ next: '/chat' })
+		render(<ForgotPasswordPage />)
+		fireEvent.change(screen.getByLabelText('Email'), {
+			target: { value: ' Owner@Example.com ' },
+		})
+		fireEvent.submit(
+			screen.getByRole('button', { name: 'Send reset link' }).closest('form')!
+		)
+		expect(await screen.findByRole('status')).toHaveTextContent(
+			'If an account exists for this email'
+		)
+		expect(authClientMocks.requestPasswordReset).toHaveBeenCalledWith({
+			email: 'owner@example.com',
+			redirectTo: `${window.location.origin}/reset-password?next=%2Fchat`,
+		})
+	})
+
+	it('shows a failed reset request instead of claiming email was sent', async () => {
+		authClientMocks.requestPasswordReset.mockResolvedValue({
+			error: { message: 'Failed to send email' },
+		})
+		render(<ForgotPasswordPage />)
+		fireEvent.change(screen.getByLabelText('Email'), {
+			target: { value: 'owner@example.com' },
+		})
+		fireEvent.submit(
+			screen.getByRole('button', { name: 'Send reset link' }).closest('form')!
+		)
+		expect(await screen.findByRole('alert')).toHaveTextContent(
+			'Failed to send email'
+		)
+		expect(screen.queryByRole('status')).not.toBeInTheDocument()
+	})
+
+	it.each(['', 'error=INVALID_TOKEN', 'token=expired&error=INVALID_TOKEN'])(
+		'blocks reset forms for invalid links: %s',
+		(query) => {
+			mockSearchParams.value = new URLSearchParams(query)
+			render(<ResetPasswordPage />)
+			expect(screen.getByRole('alert')).toHaveTextContent(
+				'invalid or has expired'
+			)
+			expect(
+				screen.queryByRole('button', { name: 'Reset password' })
+			).not.toBeInTheDocument()
+			expect(authClientMocks.resetPassword).not.toHaveBeenCalled()
+		}
+	)
+
+	it('validates matching passwords, submits the reset token, and preserves next', async () => {
+		mockSearchParams.value = new URLSearchParams({
+			token: 'test-reset-token',
+			next: '/chat',
+		})
+		render(<ResetPasswordPage />)
+		fireEvent.change(screen.getByLabelText('New password'), {
+			target: { value: 'new-password123' },
+		})
+		fireEvent.change(screen.getByLabelText('Confirm password'), {
+			target: { value: 'different-password' },
+		})
+		fireEvent.submit(
+			screen.getByRole('button', { name: 'Reset password' }).closest('form')!
+		)
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'Passwords do not match'
+		)
+		expect(authClientMocks.resetPassword).not.toHaveBeenCalled()
+		fireEvent.change(screen.getByLabelText('Confirm password'), {
+			target: { value: 'new-password123' },
+		})
+		fireEvent.submit(
+			screen.getByRole('button', { name: 'Reset password' }).closest('form')!
+		)
+		expect(await screen.findByRole('status')).toHaveTextContent(
+			'Your password has been reset'
+		)
+		expect(authClientMocks.resetPassword).toHaveBeenCalledWith({
+			newPassword: 'new-password123',
+			token: 'test-reset-token',
+		})
+		expect(
+			screen.getByRole('link', { name: 'Back to sign in' })
+		).toHaveAttribute('href', '/login?next=%2Fchat')
+	})
+
+	it('reports tokens rejected by the reset endpoint', async () => {
+		mockSearchParams.value = new URLSearchParams({ token: 'expired-token' })
+		authClientMocks.resetPassword.mockResolvedValue({
+			error: { code: 'INVALID_TOKEN', message: 'Invalid token' },
+		})
+		render(<ResetPasswordPage />)
+		fireEvent.change(screen.getByLabelText('New password'), {
+			target: { value: 'new-password123' },
+		})
+		fireEvent.change(screen.getByLabelText('Confirm password'), {
+			target: { value: 'new-password123' },
+		})
+		fireEvent.submit(
+			screen.getByRole('button', { name: 'Reset password' }).closest('form')!
+		)
+		expect(await screen.findByRole('alert')).toHaveTextContent(
+			'invalid or has expired'
+		)
+		expect(screen.queryByRole('status')).not.toBeInTheDocument()
 	})
 
 	it('passes next through signup email and social sign-up, normalizes email, and preserves it on the login link', async () => {

@@ -33,15 +33,24 @@ export default function LoginPage() {
 		setIsLoading(true)
 		setError('')
 		try {
-			await authClient.signIn.email({
-				email,
+			const result = await authClient.signIn.email({
+				email: email.trim().toLowerCase(),
 				password,
 				rememberMe,
 				callbackURL,
 			})
+			if (result.error) {
+				setError(
+					result.error.code === 'EMAIL_NOT_VERIFIED'
+						? 'Please verify your email before signing in. Check your inbox for a verification link.'
+						: result.error.code === 'INVALID_EMAIL_OR_PASSWORD'
+							? 'Invalid email or password. If you signed up with Google, continue with Google or use Forgot password to set a password.'
+							: result.error.message || 'Unable to sign in. Please try again.'
+				)
+			}
 			// Redirect will be handled by Better Auth
-		} catch (err) {
-			setError('Invalid email or password')
+		} catch {
+			setError('Unable to reach the sign-in service. Please try again.')
 		} finally {
 			setIsLoading(false)
 		}
@@ -49,11 +58,14 @@ export default function LoginPage() {
 
 	const handleGoogleSignIn = async () => {
 		try {
-			await authClient.signIn.social({
+			const result = await authClient.signIn.social({
 				provider: 'google',
 				callbackURL,
 			})
-		} catch (err) {
+			if (result.error) {
+				setError(result.error.message || 'Failed to sign in with Google')
+			}
+		} catch {
 			setError('Failed to sign in with Google')
 		}
 	}
@@ -154,7 +166,7 @@ export default function LoginPage() {
 										</span>
 									</label>
 									<Link
-										href="#"
+										href={`/forgot-password${preservedNextQuery}`}
 										className="text-sm text-white/70 hover:text-white transition-colors hover:underline"
 									>
 										Forgot password?
@@ -178,6 +190,7 @@ export default function LoginPage() {
 
 							{error && (
 								<motion.div
+									role="alert"
 									variants={itemVariants}
 									className="mt-4 text-red-400 text-sm text-center"
 								>
@@ -246,6 +259,9 @@ export default function LoginPage() {
 									Google
 								</motion.button>
 								<motion.button
+									disabled
+									title="GitHub sign-in is not available yet. Use Google or email."
+									aria-label="GitHub (unavailable)"
 									whileHover={{
 										scale: 1.02,
 										backgroundColor: 'rgba(255, 255, 255, 1)',

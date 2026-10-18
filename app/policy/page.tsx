@@ -76,9 +76,18 @@ export default function PolicyPage() {
 	const [activeSection, setActiveSection] = useState(0)
 
 	useEffect(() => {
+		const syncSection = () => {
+			const section = ['#privacy', '#terms', '#security', '#rights'].indexOf(
+				window.location.hash
+			)
+			if (section >= 0) setActiveSection(section)
+		}
+		syncSection()
+		window.addEventListener('hashchange', syncSection)
 		const root = window.document.documentElement
 		root.classList.remove('light', 'system')
 		root.classList.add('dark')
+		return () => window.removeEventListener('hashchange', syncSection)
 	}, [])
 
 	return (

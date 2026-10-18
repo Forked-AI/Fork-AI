@@ -701,14 +701,18 @@ export default function SignupPage() {
 											>
 												I agree to the{' '}
 												<Link
-													href="#"
+													href="/policy#terms"
+													target="_blank"
+													rel="noopener noreferrer"
 													className="text-white hover:underline transition-colors"
 												>
 													Terms of Service
 												</Link>{' '}
 												and{' '}
 												<Link
-													href="#"
+													href="/policy#privacy"
+													target="_blank"
+													rel="noopener noreferrer"
 													className="text-white hover:underline transition-colors"
 												>
 													Privacy Policy
@@ -814,6 +818,9 @@ export default function SignupPage() {
 										Google
 									</motion.button>
 									<motion.button
+										disabled
+										title="GitHub sign-in is not available yet. Use Google or email."
+										aria-label="GitHub (unavailable)"
 										type="button"
 										whileHover={{
 											scale: 1.02,

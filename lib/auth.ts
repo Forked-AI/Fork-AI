@@ -227,6 +227,25 @@ export const auth = betterAuth({
 		},
 		resetPasswordTokenExpiresIn: 900, // 15 minutes
 	},
+	emailVerification: {
+		sendOnSignUp: true,
+		sendOnSignIn: true,
+		autoSignInAfterVerification: true,
+		sendVerificationEmail: async ({ user, url, token }) => {
+			const rateLimitResult = await checkOTPRateLimitByType(
+				user.email,
+				"email-verification"
+			);
+			if (!rateLimitResult.allowed) {
+				throw new Error(
+					rateLimitResult.message ||
+						"Too many verification requests. Please try again later."
+				);
+			}
+			await recordOTPAttemptByType(user.email, "email-verification");
+			await sendEmail(user.email, url, token);
+		},
+	},
 	socialProviders: {
 		google: {
 			clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -372,10 +391,11 @@ async function sendEmail(to: string, url: string, token: string) {
     `;
 	}
 
+	const smtpPort = Number(process.env.SMTP_PORT) || 587;
 	const transporter = nodeMailer.createTransport({
 		host: process.env.SMTP_HOST,
-		port: Number(process.env.SMTP_PORT) || 587,
-		secure: false,
+		port: smtpPort,
+		secure: smtpPort === 465,
 		auth: {
 			user: process.env.SMTP_USER,
 			pass: process.env.SMTP_PASS,
