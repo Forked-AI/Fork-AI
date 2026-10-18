@@ -394,6 +394,47 @@ describe('useChat', () => {
 			result.current.messages.filter((msg) => msg.role === 'user')
 		).toHaveLength(1)
 	})
+	it('I-03 retries a guest response through guest streaming and preserves the original version', async () => {
+		fetchMock.mockResolvedValue(
+			createStreamResponse([
+				'data: {"type":"content","content":"Retried reply"}\n\n',
+				'data: {"type":"done"}\n\n',
+			])
+		)
+		const { result } = renderUseChat()
+		act(() =>
+			result.current.setMessages([
+				createMessage({
+					id: 'temp-user-guest',
+					role: 'user',
+					content: 'Original guest prompt',
+				}),
+				createMessage({
+					id: 'temp-assistant-guest',
+					role: 'assistant',
+					content: 'Original guest reply',
+					parentMessageId: 'temp-user-guest',
+					model: 'auto',
+				}),
+			])
+		)
+		await act(async () => {
+			await result.current.regenerate('temp-assistant-guest')
+		})
+		expect(fetchMock.mock.calls[0][0]).toBe('/api/chat/stream')
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toMatchObject(
+			{ message: 'Original guest prompt', history: [] }
+		)
+		expect(
+			result.current.messages.filter((message) => message.role === 'user')
+		).toHaveLength(1)
+		expect(
+			result.current.messages.find(
+				(message) => message.id === 'temp-assistant-guest'
+			)?.content
+		).toBe('Original guest reply')
+		expect(result.current.messages.at(-1)?.content).toBe('Retried reply')
+	})
 
 	it('editAndRegenerate keeps edits as sibling branches', async () => {
 		fetchMock.mockResolvedValue(

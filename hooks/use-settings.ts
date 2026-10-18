@@ -95,6 +95,10 @@ export function useSettings() {
 						...DEFAULT_SETTINGS,
 						...parsedSettings,
 						...normalizedThemeSettings,
+						enabledFeatures: {
+							...DEFAULT_SETTINGS.enabledFeatures,
+							...parsedSettings.enabledFeatures,
+						},
 					};
 					setSettings(nextSettings);
 					localStorage.setItem(

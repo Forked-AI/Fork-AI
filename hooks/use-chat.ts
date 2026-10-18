@@ -1004,6 +1004,18 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
 			const selectedModel =
 				targetMessage.model || currentModelRef.current;
+			const localRetry =
+				!conversationIdRef.current &&
+				targetMessage.id.startsWith("temp-");
+			const originalPrompt = messages.find(
+				(message) =>
+					message.id === targetMessage.parentMessageId &&
+					message.role === "user"
+			);
+			if (localRetry && !originalPrompt) {
+				inFlightSendRef.current = false;
+				return;
+			}
 			const tempAssistantMessageId = `temp-assistant-${Date.now()}`;
 			const retryMessage: Message = {
 				id: tempAssistantMessageId,
@@ -1030,7 +1042,9 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
 			try {
 				const response = await fetch(
-					`/api/messages/${targetMessage.id}/retry`,
+					localRetry
+						? "/api/chat/stream"
+						: `/api/messages/${targetMessage.id}/retry`,
 					{
 						method: "POST",
 						headers: {
@@ -1040,6 +1054,17 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 						body: JSON.stringify({
 							model: selectedModel,
 							systemPrompt: systemPromptRef.current,
+							...(localRetry && originalPrompt
+								? {
+										message: originalPrompt.content,
+										history: originalPrompt.parentMessageId
+											? buildLocalHistorySnapshot(
+													messages,
+													originalPrompt.parentMessageId
+												)
+											: [],
+									}
+								: {}),
 						}),
 						signal: abortControllerRef.current.signal,
 					}

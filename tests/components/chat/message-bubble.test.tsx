@@ -5,10 +5,15 @@ import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+const features = vi.hoisted(() => ({
+	showMessageTimestamps: false,
+	showTokenCount: false,
+}))
 vi.mock('@/hooks/use-settings', () => ({
 	useSettings: () => ({
 		settings: {
 			messageTruncateLength: 10,
+			enabledFeatures: features,
 		},
 	}),
 }))
@@ -31,6 +36,8 @@ function createMessage(overrides: Partial<Message>): Message {
 
 describe('MessageBubble', () => {
 	beforeEach(() => {
+		features.showMessageTimestamps = false
+		features.showTokenCount = false
 		vi.restoreAllMocks()
 		vi.stubGlobal(
 			'fetch',
@@ -39,6 +46,34 @@ describe('MessageBubble', () => {
 				json: async () => ({ success: true }),
 			})
 		)
+	})
+	it('QA-011 updates timestamp and token display on an existing message', () => {
+		const props = {
+			message: createMessage({
+				role: 'assistant',
+				content: 'Reply',
+				promptTokens: 255,
+				completionTokens: 9,
+			}),
+			onRetry: vi.fn(),
+			onStop: vi.fn(),
+			onEdit: vi.fn(),
+			isStreaming: false,
+		}
+		const view = render(<MessageBubble {...props} />)
+		expect(view.container.querySelector('time')).toBeNull()
+		expect(screen.queryByText(/255.*9 tokens/)).not.toBeInTheDocument()
+		features.showMessageTimestamps = true
+		features.showTokenCount = true
+		view.rerender(<MessageBubble {...props} />)
+		expect(view.container.querySelector('time')).toHaveAttribute(
+			'datetime',
+			'2026-04-08T10:00:00.000Z'
+		)
+		expect(screen.getByText(/255.*9 tokens/)).toBeInTheDocument()
+		features.showTokenCount = false
+		view.rerender(<MessageBubble {...props} />)
+		expect(screen.queryByText(/255.*9 tokens/)).not.toBeInTheDocument()
 	})
 
 	it('allows editing a user message and resending it', async () => {

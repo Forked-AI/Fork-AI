@@ -592,7 +592,19 @@ export function MessageBubble({
 						</div>
 					) : null}
 
-					{isAssistant && !message.isStreaming && message.completionTokens ? (
+					{settings.enabledFeatures?.showMessageTimestamps &&
+					message.createdAt ? (
+						<time
+							dateTime={message.createdAt.toISOString()}
+							className="mt-2 block text-xs text-muted-foreground"
+						>
+							{message.createdAt.toLocaleString()}
+						</time>
+					) : null}
+					{settings.enabledFeatures?.showTokenCount &&
+					isAssistant &&
+					!message.isStreaming &&
+					message.completionTokens != null ? (
 						<div className="mt-2 font-mono text-[10px] text-muted-foreground/50">
 							{message.promptTokens} → {message.completionTokens} tokens
 						</div>
