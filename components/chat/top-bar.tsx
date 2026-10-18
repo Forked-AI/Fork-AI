@@ -68,22 +68,23 @@ export function TopBar({
 	}
 
 	return (
-		<header className="h-16 shrink-0 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-20 bg-background border-b border-border/50">
+		<header className="h-16 shrink-0 pl-14 pr-2 md:px-6 flex items-center gap-1 justify-between sticky top-0 z-20 bg-background border-b border-border/50">
 			{/* Left - New Chat Button */}
 			<div className="flex items-center gap-2">
 				{onNewChat && (
 					<button
+						aria-label="New Chat"
 						onClick={onNewChat}
 						className="group flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-card/50 border border-border/50 rounded-lg hover:border-primary/50 transition-all hover:shadow-[0_0_10px_-3px_var(--primary)]"
 					>
 						<Plus className="w-3.5 h-3.5 transition-transform group-hover:rotate-90" />
-						<span className="whitespace-nowrap">New Chat</span>
+						<span className="hidden sm:inline whitespace-nowrap">New Chat</span>
 					</button>
 				)}
 			</div>
 
 			{/* Center - Editable Title */}
-			<div className="min-w-0 flex-1 px-2 flex justify-center sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-[40%] sm:w-full">
+			<div className="min-w-0 flex-1 px-1 flex justify-center">
 				{isEditing ? (
 					<input
 						autoFocus
@@ -110,7 +111,7 @@ export function TopBar({
 			</div>
 
 			{/* Right - Actions */}
-			<div className="flex shrink-0 items-center gap-2 sm:gap-4">
+			<div className="flex shrink-0 items-center gap-1 sm:gap-3 [&>button]:min-h-9 [&>button]:min-w-8">
 				{onToggleGraph && (
 					<>
 						<button
@@ -161,6 +162,7 @@ export function TopBar({
 				{user ? (
 					<div className="relative">
 						<button
+							aria-label="Account menu"
 							onClick={() => setShowUserMenu(!showUserMenu)}
 							className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
 						>
@@ -200,10 +202,10 @@ export function TopBar({
 						)}
 					</div>
 				) : (
-					<Link href="/login">
+					<Link href="/login" aria-label="Sign In">
 						<button className="group flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-card/50 border border-border/50 rounded-lg hover:border-primary/50 transition-all hover:shadow-[0_0_10px_-3px_var(--primary)]">
 							<UserCircle className="w-3.5 h-3.5" />
-							<span>Sign In</span>
+							<span className="hidden sm:inline">Sign In</span>
 						</button>
 					</Link>
 				)}

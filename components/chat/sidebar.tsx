@@ -56,7 +56,13 @@ function formatTimestamp(dateString: string) {
 	return date.toLocaleDateString()
 }
 
-export function Sidebar() {
+export function Sidebar({
+	mobile = false,
+	onNavigate,
+}: {
+	mobile?: boolean
+	onNavigate?: () => void
+}) {
 	const pathname = usePathname()
 	const router = useRouter()
 	const searchParams = useSearchParams()
@@ -110,13 +116,15 @@ export function Sidebar() {
 	const handleChatClick = useCallback(
 		(conversationId: string) => {
 			router.replace(`/chat?c=${conversationId}`, { scroll: false })
+			onNavigate?.()
 		},
-		[router]
+		[router, onNavigate]
 	)
 
 	const handleNewChat = useCallback(() => {
 		router.replace('/chat', { scroll: false })
-	}, [router])
+		onNavigate?.()
+	}, [router, onNavigate])
 
 	const handleStartContextChat = useCallback(
 		(draftId: string, draft: ContextChatDraft) => {
@@ -212,7 +220,7 @@ export function Sidebar() {
 		!hasRecentConversations
 	const hasOpenConversationMenu = openConversationMenu !== null
 	const isSidebarCollapsed =
-		compactMode && !isHovered && !hasOpenConversationMenu
+		!mobile && compactMode && !isHovered && !hasOpenConversationMenu
 	const isSidebarExpanded = !isSidebarCollapsed
 	const activeLibraryItem: LibraryItemId | null = pathname?.startsWith(
 		'/chat/shares'
@@ -225,7 +233,7 @@ export function Sidebar() {
 			<aside
 				onMouseEnter={() => setIsHovered(true)}
 				onMouseLeave={() => setIsHovered(false)}
-				className={`flex h-full flex-col bg-sidebar transition-all duration-300 ${
+				className={`flex h-full shrink-0 flex-col bg-sidebar transition-all duration-300 ${
 					isSidebarCollapsed ? 'w-[4rem]' : 'w-[280px]'
 				}`}
 			>

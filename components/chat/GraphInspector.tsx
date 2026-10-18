@@ -128,10 +128,11 @@ export default function InspectorPanel({
 						{attachMode === selectedNode.id ? 'Click Target' : 'Attach'}
 					</button>
 					<button
-						onClick={() => onAction('duplicate', selectedNode.id)}
+						disabled
+						title="Duplicating saved nodes is not available yet. Use Fork to create an alternative."
 						className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-border transition-colors rounded-md text-[11px] font-bold uppercase tracking-widest"
 					>
-						<Copy size={14} /> Duplicate
+						<Copy size={14} /> Duplicate (unavailable)
 					</button>
 					{selectedNode.replyTo && (
 						<button
@@ -194,12 +195,11 @@ export default function InspectorPanel({
 
 			<div className="p-6 grid grid-cols-2 gap-3 border-t border-border">
 				<button
-					onClick={() => {
-						selectedNodeIds.forEach((id) => onAction('duplicate', id))
-					}}
+					disabled
+					title="Duplicating saved nodes is not available yet."
 					className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-border transition-colors rounded-md text-[11px] font-bold uppercase tracking-widest"
 				>
-					<Copy size={14} /> Duplicate All
+					<Copy size={14} /> Duplicate All (unavailable)
 				</button>
 				<button
 					onClick={() => {

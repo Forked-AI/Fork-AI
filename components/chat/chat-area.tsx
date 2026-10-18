@@ -284,7 +284,8 @@ export function ChatArea() {
 				nextSearch ? `?${nextSearch}` : ''
 			}${window.location.hash}`
 
-			window.history.replaceState(window.history.state, '', nextUrl)
+			// Let Next update every useSearchParams subscriber, including the sidebar.
+			window.history.replaceState(null, '', nextUrl)
 		},
 		onTitleGenerationNeeded: async (id) => {
 			startTitleGeneration(id)
@@ -1409,7 +1410,7 @@ export function ChatArea() {
 			) : null}
 
 			{!showGraphView ? (
-				<div className="relative z-10 mx-auto w-full max-w-4xl px-6 pb-6">
+				<div className="relative z-10 mx-auto w-full max-w-4xl px-3 pb-4 sm:px-6 sm:pb-6">
 					<ChatInput
 						ref={inputRef}
 						onSendMessage={handleSendMessage}
