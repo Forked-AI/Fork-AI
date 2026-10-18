@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useSettings } from '@/hooks/use-settings'
 import {
-	CHAT_MODELS,
 	DOCUMENT_ATTACHMENT_ACCEPT,
 	IMAGE_ATTACHMENT_ACCEPT,
 	type ChatModelMetadata,
@@ -81,10 +80,7 @@ const AUTO_MODEL: Model = {
 		supportsProviderTools: false,
 	},
 }
-const ALL_MODELS: Model[] = [
-	AUTO_MODEL,
-	...CHAT_MODELS.map((model) => ({ ...model })),
-]
+const ALL_MODELS: Model[] = [AUTO_MODEL]
 const MAX_PARALLEL_UPLOADS = 3
 const MAX_PARALLEL_DIRECT_PART_UPLOADS = 3
 const DIRECT_UPLOAD_MIN_BYTES = 5 * 1024 * 1024
@@ -304,6 +300,7 @@ type AttachedFileStatus =
 type AttachedFileKind = 'document' | 'image'
 
 interface AttachedFile {
+	sourceFile?: File
 	id: string
 	filename: string
 	kind: AttachedFileKind
@@ -449,6 +446,50 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 		const { settings } = useSettings()
 
 		const favoriteModels = models.filter((m) => m.isFavorite)
+		const [modelLoadError, setModelLoadError] = useState('')
+		useEffect(() => {
+			let cancelled = false
+			const load = async () => {
+				try {
+					const response = await fetch('/api/chat/models')
+					const data = await response.json()
+					if (!response.ok || !Array.isArray(data.models))
+						throw new Error('Unavailable')
+					if (cancelled) return
+					let favorites = 1
+					setModels((previous) => [
+						AUTO_MODEL,
+						...data.models.map((model: Model) => {
+							const favorite =
+								previous.find((item) => item.id === model.id)?.isFavorite ??
+								model.isFavorite
+							return {
+								...model,
+								isFavorite: Boolean(favorite && favorites++ < 4),
+							}
+						}),
+					])
+					setSelectedModel((previous) =>
+						data.models.some((model: Model) => model.id === previous.id)
+							? previous
+							: AUTO_MODEL
+					)
+					setModelLoadError('')
+				} catch {
+					if (!cancelled) {
+						setModels([AUTO_MODEL])
+						setSelectedModel(AUTO_MODEL)
+						setModelLoadError('Model list unavailable. Try again shortly.')
+					}
+				}
+			}
+			void load()
+			window.addEventListener('focus', load)
+			return () => {
+				cancelled = true
+				window.removeEventListener('focus', load)
+			}
+		}, [])
 
 		const resizeTextarea = useCallback(() => {
 			const textarea = textareaRef.current
@@ -479,11 +520,16 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 		)
 
 		const handleToggleFavorite = (modelId: string) => {
-			setModels((prev) =>
-				prev.map((m) =>
+			setModels((prev) => {
+				if (
+					!prev.find((m) => m.id === modelId)?.isFavorite &&
+					prev.filter((m) => m.isFavorite).length >= 4
+				)
+					return prev
+				return prev.map((m) =>
 					m.id === modelId ? { ...m, isFavorite: !m.isFavorite } : m
 				)
-			)
+			})
 		}
 
 		const handleSelectModel = (model: Model) => {
@@ -693,6 +739,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 						sizeBytes: file.size,
 						contentUrl: previewUrl,
 						status: 'uploading',
+						sourceFile: file,
 					},
 				])
 
@@ -795,9 +842,55 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 			},
 			[revokeObjectUrl]
 		)
+		const retryAttachedFile = async (file: AttachedFile) => {
+			if (file.sourceFile) {
+				removeAttachedFile(file.id)
+				await uploadAttachmentFile(file.sourceFile)
+				return
+			}
+			setAttachedFiles((files) =>
+				files.map((item) =>
+					item.id === file.id
+						? { ...item, status: 'processing', errorCode: null }
+						: item
+				)
+			)
+			try {
+				const response = await fetch(`/api/attachments/${file.id}`, {
+					method: 'POST',
+				})
+				const data = await response.json()
+				if (!response.ok || !data.attachment) throw new Error('Retry failed')
+				setAttachedFiles((files) =>
+					files.map((item) =>
+						item.id === file.id ? { ...item, ...data.attachment } : item
+					)
+				)
+			} catch {
+				setAttachedFiles((files) =>
+					files.map((item) =>
+						item.id === file.id
+							? {
+									...item,
+									status: 'failed',
+									errorCode: 'FILE_QUEUE_UNAVAILABLE',
+								}
+							: item
+					)
+				)
+			}
+		}
 
 		const handleSend = useCallback(async () => {
 			if (!message.trim() || disabled) return
+			if (
+				attachedFiles.some(
+					(file) =>
+						file.status !== 'ready' ||
+						(file.kind === 'image' && !selectedModelSupportsImages)
+				)
+			)
+				return
 
 			if (isImmediateSend) {
 				if (isSubmitCoolingDown) {
@@ -862,6 +955,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 		}, [
 			message,
 			selectedModel.id,
+			selectedModelSupportsImages,
 			disabled,
 			onSendMessage,
 			attachedFiles,
@@ -926,6 +1020,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 			!message.trim() ||
 			hasUploadingAttachments ||
 			hasIndexingDocuments ||
+			attachedFiles.some((file) => file.status === 'failed') ||
 			hasUnsupportedReadyImages ||
 			(isImmediateSend && isSubmitCoolingDown)
 		const hasQueue = queuedMessages.length > 0
@@ -1150,7 +1245,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 									return (
 										<div
 											key={file.id}
-											className="flex max-w-full items-center gap-2 rounded-md border border-border/60 bg-background/30 px-2 py-1 text-xs text-foreground"
+											className="flex min-w-0 max-w-full flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/30 px-2 py-1 text-xs text-foreground"
 										>
 											{isPending ? (
 												<Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
@@ -1179,6 +1274,29 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 											>
 												{label}
 											</span>
+											{file.status === 'failed' ? (
+												<>
+													<span
+														role="alert"
+														className="max-w-48 text-destructive"
+													>
+														{file.errorCode === 'FILE_CHUNKS_EMPTY' ||
+														file.errorCode === 'FILE_TEXT_EMPTY'
+															? 'No readable text found.'
+															: 'Could not prepare this file.'}{' '}
+														Retry or remove it before sending.{' '}
+														<span className="sr-only">{file.errorCode}</span>
+													</span>
+													<button
+														type="button"
+														onClick={() => void retryAttachedFile(file)}
+														className="shrink-0 rounded px-2 py-1 text-primary"
+														aria-label={`Retry ${file.filename}`}
+													>
+														Retry
+													</button>
+												</>
+											) : null}
 											<button
 												type="button"
 												onClick={() => removeAttachedFile(file.id)}
@@ -1277,11 +1395,14 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 								</button>
 							</div>
 
-							<div className="ml-auto flex max-w-full shrink-0 items-center gap-2">
+							<div className="ml-auto flex min-w-0 max-w-full items-center gap-2">
 								{/* Model Selector */}
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
-										<button className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground bg-card/50 border border-border/50 rounded-lg hover:text-primary hover:border-primary/50 transition-all">
+										<button
+											aria-label={`Select model: ${selectedModel.name}`}
+											className="flex min-w-0 items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground bg-card/50 border border-border/50 rounded-lg hover:text-primary hover:border-primary/50 transition-all"
+										>
 											<span className="max-w-24 truncate sm:max-w-none">
 												{selectedModel.name}
 											</span>
@@ -1360,7 +1481,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 								) : null}
 								<button
 									onClick={handleSend}
-									className="p-2 rounded-lg bg-primary text-primary-foreground shadow-[0_0_15px_-3px_var(--primary)] hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+									className="shrink-0 p-2 rounded-lg bg-primary text-primary-foreground shadow-[0_0_15px_-3px_var(--primary)] hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
 									disabled={isSubmitDisabled}
 									aria-label={isStreaming ? 'Queue message' : 'Send message'}
 									title={isStreaming ? 'Queue message' : 'Send message'}
@@ -1372,6 +1493,11 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 						</div>
 					</div>
 
+					{modelLoadError ? (
+						<p role="status" className="mt-2 text-xs text-muted-foreground">
+							{modelLoadError}
+						</p>
+					) : null}
 					<div className="text-center mt-3">
 						<p className="text-[10px] text-muted-foreground/40 font-mono tracking-widest uppercase">
 							ForkAI Model 0.1

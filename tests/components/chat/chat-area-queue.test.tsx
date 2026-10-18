@@ -231,7 +231,11 @@ describe('ChatArea queue behavior', () => {
 
 	beforeEach(() => {
 		fetchMock.mockReset()
-		vi.stubGlobal('fetch', fetchMock)
+		vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+			input === '/api/chat/models'
+				? Promise.resolve(Response.json({ models: [] }))
+				: fetchMock(input, init)
+		)
 		mockRouterReplace.mockReset()
 		mockLogout.mockReset()
 		navigateSiblingMock.mockReset()

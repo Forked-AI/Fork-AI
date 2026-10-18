@@ -122,6 +122,42 @@ export function normalizeProviderStreamError(
 			providerRequestId,
 		};
 	}
+	if (providerStatusCode === 401 || providerStatusCode === 403) {
+		return {
+			message:
+				"The selected model is unavailable because its provider credentials or access need attention. Choose another model or contact support.",
+			errorCode: "PROVIDER_ACCESS_DENIED",
+			providerStatusCode,
+			providerRequestId,
+		};
+	}
+	if (providerStatusCode === 404) {
+		return {
+			message:
+				"The selected model is no longer available from its provider. Choose another model.",
+			errorCode: "PROVIDER_MODEL_UNAVAILABLE",
+			providerStatusCode,
+			providerRequestId,
+		};
+	}
+	if (providerStatusCode === 400 || providerStatusCode === 422) {
+		return {
+			message:
+				"The provider could not accept this message or its context. Try a new chat or choose another model.",
+			errorCode: "PROVIDER_REQUEST_REJECTED",
+			providerStatusCode,
+			providerRequestId,
+		};
+	}
+	if (providerStatusCode && providerStatusCode >= 500) {
+		return {
+			message:
+				"The model provider is temporarily unavailable. Retry this message or choose another model.",
+			errorCode: "PROVIDER_UNAVAILABLE",
+			providerStatusCode,
+			providerRequestId,
+		};
+	}
 
 	return {
 		message: "Stream interrupted. You can retry this message.",

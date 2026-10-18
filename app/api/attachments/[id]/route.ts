@@ -5,6 +5,7 @@ import {
 	withJsonIdempotency,
 } from "@/lib/idempotency";
 import { prisma } from "@/lib/prisma";
+import { enqueueUploadedFileProcessingJob } from "@/lib/queue/file-processing";
 import { deleteStoredFileObject } from "@/lib/rag/storage";
 import { resolveWorkspaceContext } from "@/lib/organizations/context";
 import { logServerError, logServerInfo } from "@/lib/server-safe-log";
@@ -12,6 +13,88 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
+
+export async function POST(
+	_request: Request,
+	{ params }: { params: Promise<{ id: string }> }
+) {
+	let claimed: {
+		id: string;
+		userId: string;
+		organizationId: string | null;
+	} | null = null;
+	try {
+		const session = await auth.api.getSession({ headers: await headers() });
+		if (!session?.user?.id)
+			return NextResponse.json(
+				{ error: "Unauthorized" },
+				{ status: 401 }
+			);
+		const context = await resolveWorkspaceContext({
+			session,
+			requiredPermission: "workspace:write",
+		});
+		if (!context.ok) return context.response;
+		const { id } = await params;
+		const scope = {
+			id,
+			userId: context.workspace.userId,
+			organizationId: context.workspace.organizationId,
+		};
+		const file = await prisma.fileObject.findFirst({
+			where: scope,
+			select: { ...ATTACHMENT_SELECT, kind: true },
+		});
+		if (!file)
+			return NextResponse.json(
+				{ error: "Attachment not found" },
+				{ status: 404 }
+			);
+		if (file.status !== "failed" || file.kind === "image")
+			return NextResponse.json(
+				{ error: "Only failed documents can be retried." },
+				{ status: 409 }
+			);
+		const update = await prisma.fileObject.updateMany({
+			where: { ...scope, status: "failed" },
+			data: { status: "uploaded", errorCode: null, errorMessage: null },
+		});
+		if (!update.count)
+			return NextResponse.json(
+				{ error: "This attachment is already being retried." },
+				{ status: 409 }
+			);
+		claimed = scope;
+		await enqueueUploadedFileProcessingJob(
+			{ fileId: id, userId: scope.userId },
+			{ retry: true }
+		);
+		return NextResponse.json(
+			{
+				attachment: serializeFileObjectForAttachmentClient({
+					...file,
+					status: "uploaded",
+					errorCode: null,
+				}),
+			},
+			{ status: 202 }
+		);
+	} catch (error) {
+		if (claimed)
+			await prisma.fileObject.updateMany({
+				where: { ...claimed, status: "uploaded" },
+				data: { status: "failed", errorCode: "FILE_QUEUE_UNAVAILABLE" },
+			});
+		logServerError("attachments", "retry_failed", error);
+		return NextResponse.json(
+			{
+				error: "Could not restart indexing. Try again shortly.",
+				errorCode: "FILE_QUEUE_UNAVAILABLE",
+			},
+			{ status: 503 }
+		);
+	}
+}
 
 const ATTACHMENT_SELECT = {
 	id: true,

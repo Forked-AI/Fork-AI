@@ -1,4 +1,8 @@
-import { GET as getAttachment, DELETE } from "@/app/api/attachments/[id]/route";
+import {
+	GET as getAttachment,
+	DELETE,
+	POST as retryAttachment,
+} from "@/app/api/attachments/[id]/route";
 import { GET as getAttachmentContent } from "@/app/api/attachments/[id]/content/route";
 import { POST as uploadAttachment } from "@/app/api/attachments/route";
 import { FileValidationError } from "@/lib/rag/file-validation";
@@ -15,6 +19,7 @@ const prismaMocks = vi.hoisted(() => ({
 	fileCreate: vi.fn(),
 	fileFindFirst: vi.fn(),
 	fileDelete: vi.fn(),
+	fileUpdateMany: vi.fn(),
 }));
 const queueMocks = vi.hoisted(() => ({
 	enqueueUploadedFileProcessingJob: vi.fn(),
@@ -49,6 +54,7 @@ vi.mock("@/lib/prisma", () => ({
 			create: prismaMocks.fileCreate,
 			findFirst: prismaMocks.fileFindFirst,
 			delete: prismaMocks.fileDelete,
+			updateMany: prismaMocks.fileUpdateMany,
 		},
 	},
 }));
@@ -108,6 +114,8 @@ describe("attachment routes", () => {
 		prismaMocks.fileCreate.mockReset();
 		prismaMocks.fileFindFirst.mockReset();
 		prismaMocks.fileDelete.mockReset();
+		prismaMocks.fileUpdateMany.mockReset();
+		prismaMocks.fileUpdateMany.mockResolvedValue({ count: 1 });
 		queueMocks.enqueueUploadedFileProcessingJob.mockReset();
 		storageMocks.buildStoredFileKey.mockReset();
 		storageMocks.saveFileObject.mockReset();
@@ -153,6 +161,76 @@ describe("attachment routes", () => {
 			kind: "image",
 			purpose: "vision_image",
 		});
+	});
+	it("QA-010 restarts a failed owned document with a fresh queue attempt", async () => {
+		prismaMocks.fileFindFirst.mockResolvedValue({
+			id: "file-1",
+			filename: "qa.txt",
+			mimeType: "text/plain",
+			kind: "document",
+			purpose: "rag_document",
+			sizeBytes: 20,
+			status: "failed",
+			errorCode: "FILE_PROCESSING_FAILED",
+			createdAt: new Date(),
+		});
+		const response = await retryAttachment(
+			new Request("http://localhost/api/attachments/file-1", {
+				method: "POST",
+			}),
+			{ params: Promise.resolve({ id: "file-1" }) }
+		);
+		expect(response.status).toBe(202);
+		expect(prismaMocks.fileFindFirst).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: { id: "file-1", userId: "user-1", organizationId: null },
+			})
+		);
+		expect(
+			queueMocks.enqueueUploadedFileProcessingJob
+		).toHaveBeenCalledWith(
+			{ fileId: "file-1", userId: "user-1" },
+			{ retry: true }
+		);
+		expect((await response.json()).attachment.status).toBe("uploaded");
+	});
+	it("QA-010 rejects retry of an inaccessible file or an active file", async () => {
+		prismaMocks.fileFindFirst.mockResolvedValue(null);
+		const request = () =>
+			retryAttachment(
+				new Request("http://localhost/api/attachments/other", {
+					method: "POST",
+				}),
+				{ params: Promise.resolve({ id: "other" }) }
+			);
+		expect((await request()).status).toBe(404);
+		prismaMocks.fileFindFirst.mockResolvedValue({ status: "processing" });
+		expect((await request()).status).toBe(409);
+		expect(
+			queueMocks.enqueueUploadedFileProcessingJob
+		).not.toHaveBeenCalled();
+	});
+	it("QA-010 rolls a queue outage back to a recoverable failure", async () => {
+		prismaMocks.fileFindFirst.mockResolvedValue({
+			id: "file-1",
+			kind: "document",
+			status: "failed",
+		});
+		queueMocks.enqueueUploadedFileProcessingJob.mockRejectedValue(
+			new Error("offline")
+		);
+		const response = await retryAttachment(
+			new Request("http://localhost/api/attachments/file-1", {
+				method: "POST",
+			}),
+			{ params: Promise.resolve({ id: "file-1" }) }
+		);
+		expect(response.status).toBe(503);
+		expect(prismaMocks.fileUpdateMany).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				data: { status: "failed", errorCode: "FILE_QUEUE_UNAVAILABLE" },
+			})
+		);
 	});
 
 	it("uploads WebP images as ready vision attachments without queueing parsing", async () => {

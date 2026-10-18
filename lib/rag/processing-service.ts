@@ -48,8 +48,6 @@ export async function processUploadedFile({
 	prismaClient = prisma,
 	embeddingProvider,
 }: ProcessUploadedFileInput) {
-	const provider =
-		embeddingProvider ?? (await createEmbeddingProviderFromEnv());
 	const file = await prismaClient.fileObject.findFirst({
 		where: {
 			id: fileId,
@@ -72,6 +70,8 @@ export async function processUploadedFile({
 	});
 
 	try {
+		const provider =
+			embeddingProvider ?? (await createEmbeddingProviderFromEnv());
 		const buffer = await readStoredFileObject({
 			storageProvider: file.storageProvider,
 			storageKey: file.storageKey,

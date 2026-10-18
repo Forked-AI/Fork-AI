@@ -1,4 +1,5 @@
 import { Queue } from "bullmq";
+import { randomUUID } from "node:crypto";
 import { queueConnection } from "./connection";
 
 export type FileProcessingQueueJobName =
@@ -34,10 +35,13 @@ export const fileProcessingQueue = new Queue<
 });
 
 export function enqueueUploadedFileProcessingJob(
-	options: ProcessUploadedFileJobData
+	options: ProcessUploadedFileJobData,
+	{ retry = false }: { retry?: boolean } = {}
 ) {
 	return fileProcessingQueue.add("process-uploaded-file", options, {
-		jobId: `process-uploaded-file:${options.userId}:${options.fileId}`,
+		jobId: retry
+			? `file-retry-${randomUUID()}`
+			: `process-uploaded-file:${options.userId}:${options.fileId}`,
 	});
 }
 

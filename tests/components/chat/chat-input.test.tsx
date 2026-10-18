@@ -184,28 +184,30 @@ describe('ChatInput', () => {
 			configurable: true,
 			value: revokeObjectURL,
 		})
-		const fetchMock = vi.fn().mockResolvedValue(
-			new Response(
-				JSON.stringify({
-					attachment: {
-						fileObjectId: 'file-image-1',
-						filename: 'clipboard.png',
-						kind: 'image',
-						fileKind: 'image',
-						purpose: 'vision_image',
-						mimeType: 'image/png',
-						sizeBytes: 8,
-						contentUrl: '/api/attachments/file-image-1/content',
-						status: 'ready',
-						chunkCount: 0,
-						errorCode: null,
-					},
-				}),
-				{
-					status: 201,
-					headers: { 'Content-Type': 'application/json' },
-				}
-			)
+		const fetchMock = vi.fn().mockImplementation(async (url: string) =>
+			url === '/api/chat/models'
+				? Response.json({ models: [] })
+				: new Response(
+						JSON.stringify({
+							attachment: {
+								fileObjectId: 'file-image-1',
+								filename: 'clipboard.png',
+								kind: 'image',
+								fileKind: 'image',
+								purpose: 'vision_image',
+								mimeType: 'image/png',
+								sizeBytes: 8,
+								contentUrl: '/api/attachments/file-image-1/content',
+								status: 'ready',
+								chunkCount: 0,
+								errorCode: null,
+							},
+						}),
+						{
+							status: 201,
+							headers: { 'Content-Type': 'application/json' },
+						}
+					)
 		)
 		vi.stubGlobal('fetch', fetchMock)
 
