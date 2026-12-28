@@ -1,0 +1,69 @@
+name: Desktop Installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: Public HTTPS origin of the deployed ForkAI web app
+        required: true
+        default: https://forkai.tech
+  push:
+    tags:
+      - 'desktop-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.platform }} installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            os: windows-latest
+            command: package:win
+            certificate: WIN_CSC_LINK
+            certificate_password: WIN_CSC_KEY_PASSWORD
+          - platform: macOS
+            os: macos-latest
+            command: package:mac
+            certificate: MAC_CSC_LINK
+            certificate_password: MAC_CSC_KEY_PASSWORD
+    runs-on: ${{ matrix.os }}
+    env:
+      FORKAI_DESKTOP_URL: ${{ inputs.app_url || vars.FORKAI_DESKTOP_URL || 'https://forkai.tech' }}
+      CSC_LINK: ${{ secrets[matrix.certificate] }}
+      CSC_KEY_PASSWORD: ${{ secrets[matrix.certificate_password] }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.31.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install desktop build dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Validate desktop boundaries
+        run: pnpm test
+      - name: Install desktop test runtime
+        run: node node_modules/electron/install.js
+      - name: Test desktop runtime
+        run: pnpm test:smoke
+      - name: Build installer
+        run: pnpm ${{ matrix.command }}
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ForkAI-${{ matrix.platform }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+          if-no-files-found: error

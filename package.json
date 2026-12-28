@@ -1,0 +1,28 @@
+{
+	"name": "forkai-desktop",
+	"version": "0.1.1",
+	"private": true,
+	"description": "ForkAI for Windows and macOS",
+	"author": "ForkAI",
+	"main": "dist/main.cjs",
+	"packageManager": "pnpm@10.31.0",
+	"scripts": {
+		"dev": "node scripts/dev.mjs",
+		"build": "node scripts/build.mjs",
+		"test": "node --test tests/*.test.mjs",
+		"test:smoke": "node scripts/smoke.mjs",
+		"package:win": "npm run build && electron-builder --config electron-builder.cjs --win --publish never",
+		"package:mac": "npm run build && electron-builder --config electron-builder.cjs --mac --publish never"
+	},
+	"dependencies": {
+		"@better-auth/electron": "1.6.5",
+		"better-auth": "1.6.5"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.63.0",
+		"electron": "44.7.0",
+		"electron-builder": "26.15.3",
+		"esbuild": "0.27.4",
+		"sharp": "0.34.5"
+	}
+}
