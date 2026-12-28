@@ -204,9 +204,27 @@ describe('Auth entry pages', () => {
 	})
 
 	afterEach(() => {
+		delete window.forkDesktop
 		vi.unstubAllGlobals()
 		vi.useRealTimers()
 	})
+
+	it.each([
+		['login', LoginPage],
+		['signup', SignupPage],
+	] as const)(
+		'uses the system browser for Google on desktop %s',
+		async (_name, Page) => {
+			const signInWithGoogle = vi.fn().mockResolvedValue(undefined)
+			window.forkDesktop = { signInWithGoogle, retry: vi.fn() }
+			render(<Page />)
+			await userEvent
+				.setup()
+				.click(screen.getByRole('button', { name: 'Google' }))
+			expect(signInWithGoogle).toHaveBeenCalledOnce()
+			expect(authClientMocks.signInSocial).not.toHaveBeenCalled()
+		}
+	)
 
 	it('passes next through login email and social sign-in, and preserves it on the signup link', async () => {
 		mockSearchParams.value = new URLSearchParams({

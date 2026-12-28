@@ -32,6 +32,13 @@ Set `MISTRAL_API_KEY` before using Mistral chat models. Configure SMTP for accou
 verification and password-reset emails, and Google credentials if enabling Google
 sign-in. [`.env.example`](.env.example) lists the available settings.
 
+For production, use `https://forkai.tech` for the app and auth URLs, and configure
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` with a sender
+your mail provider permits. Port 465 uses implicit TLS; port 587 uses STARTTLS.
+Account verification and password recovery both use SMTP, independently of the
+Resend settings for product email. The recovery flow starts at `/forgot-password`
+and returns to `/reset-password` through the emailed link.
+
 Prepare Prisma:
 
 ```bash
@@ -46,6 +53,11 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+The Windows and macOS desktop app is a separate project in the sibling
+`../ForkAI-Desktop` folder, with its own dependencies, build commands, and
+installers. It connects to this application's existing backend. This web repo
+contains only the desktop sign-in integration and `/desktop/auth` handoff page.
 
 Run background workers in a second terminal when testing queued jobs:
 
@@ -69,6 +81,11 @@ pnpm worker
 | `pnpm prisma:generate` | Generate the Prisma client                 |
 
 ## Launch and deployment
+
+Desktop browser sign-in requires the Electron auth integration, `/desktop/auth`,
+and `/api/desktop/auth-config` in the deployed web app. After deploying, run
+`pnpm test:desktop-deployment https://forkai.tech` to verify those routes without
+signing in. The desktop app checks compatibility before opening a browser.
 
 The public homepage is `/`. `/landing` redirects permanently to `/`, and the
 retired `/prelaunch` page redirects permanently to `/chat`. Landing-page calls to

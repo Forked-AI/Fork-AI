@@ -1,6 +1,7 @@
 'use client'
 
 import { ThemeApplier } from '@/components/chat/theme-applier'
+import { DesktopAuthReturn } from '@/components/desktop-auth-return'
 import { ScrollIndicator } from '@/components/scroll-indicator'
 import { SiteHeader } from '@/components/site-header'
 import { StickyFooter } from '@/components/sticky-footer'
@@ -47,6 +48,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 			>
 				<ThemeApplier />
 				<AuthProvider>
+					<DesktopAuthReturn />
 					{!shouldHideGlobalChrome && <SiteHeader />}
 					<main className={mainClassName}>
 						{children}

@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockPathname = vi.hoisted(() => ({ value: '/landing' }))
 
+vi.mock('@/components/desktop-auth-return', () => ({
+	DesktopAuthReturn: () => null,
+}))
+
 vi.mock('next/navigation', () => ({
 	usePathname: () => mockPathname.value,
 }))
