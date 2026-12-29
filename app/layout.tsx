@@ -60,9 +60,9 @@ export const metadata: Metadata = {
 		images: ['/opengraph-image'],
 		creator: '@forkai',
 	},
-	// verification: {
-	// 	google: process.env.GOOGLE_SITE_VERIFICATION, // Not needed - verified via DNS
-	// },
+	verification: {
+		google: 'PG5wjHjxSCrrdjH0QZ2LnxSOZp7gMQGiyw2-FEfU6wU',
+	},
 }
 
 export default function RootLayout({
