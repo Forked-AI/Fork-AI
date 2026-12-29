@@ -61,7 +61,7 @@ export const metadata: Metadata = {
 		creator: '@forkai',
 	},
 	verification: {
-		google: 'PG5wjHjxSCrrdjH0QZ2LnxSOZp7gMQGiyw2-FEfU6wU',
+		google: 'M6FKsgsu_gQmA7HGaJri3h6GBWt4UFq5grhVg_M1FEc',
 	},
 }
 
