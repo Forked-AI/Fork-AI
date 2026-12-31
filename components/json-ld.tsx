@@ -22,7 +22,7 @@ export const homepageSchema = {
 			'@type': 'Organization',
 			'@id': `${SITE_URL}/#organization`,
 			name: 'ForkAI',
-			alternateName: ['Fork AI', 'forkai.tech'],
+			alternateName: 'Fork AI',
 			url: absoluteSiteUrl('/'),
 			logo: {
 				'@type': 'ImageObject',
@@ -35,7 +35,7 @@ export const homepageSchema = {
 			'@type': 'WebSite',
 			'@id': `${SITE_URL}/#website`,
 			name: 'ForkAI',
-			alternateName: ['Fork AI', 'forkai.tech'],
+			alternateName: 'Fork AI',
 			url: absoluteSiteUrl('/'),
 			publisher: { '@id': `${SITE_URL}/#organization` },
 			inLanguage: 'en',

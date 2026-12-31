@@ -51,6 +51,18 @@ Run background workers in a second terminal when testing queued jobs:
 pnpm worker
 ```
 
+## Production domain
+
+Set Vercel Production's `NEXT_PUBLIC_BASE_URL` to
+`https://fork-ai-cfya.vercel.app`. This sets the public canonical URL, sitemap,
+and generated share links. Keep the localhost value for local development.
+
+When updating the production domain, check the Better Auth base URL and trusted
+origins. If Google sign-in is enabled, verify the new origin's
+`/api/auth/callback/google` in Google Cloud. If Stripe is enabled, verify the
+webhook destination at `/api/auth/stripe/webhook` and test checkout and billing
+portal returns from the production origin in Stripe test mode.
+
 ## Common Commands
 
 | Command              | Purpose                                      |

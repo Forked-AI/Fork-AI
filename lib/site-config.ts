@@ -1,14 +1,18 @@
-const FALLBACK_SITE_URL = "https://forkai.tech";
+const FALLBACK_SITE_URL = "https://fork-ai-cfya.vercel.app";
 
 function normalizeSiteUrl(value: string | undefined): string {
 	const candidate = value?.trim() || FALLBACK_SITE_URL;
 
 	try {
 		const url = new URL(candidate);
-		url.hash = "";
-		url.search = "";
-		url.pathname = "/";
-		return url.toString().replace(/\/$/, "");
+		if (
+			(url.protocol !== "http:" && url.protocol !== "https:") ||
+			url.username ||
+			url.password
+		) {
+			return FALLBACK_SITE_URL;
+		}
+		return url.origin;
 	} catch {
 		return FALLBACK_SITE_URL;
 	}

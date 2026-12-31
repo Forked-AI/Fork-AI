@@ -1,31 +1,49 @@
-import robots from '@/app/robots'
-import sitemap from '@/app/sitemap'
 import { homepageSchema, JsonLd } from '@/components/json-ld'
 import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const productionUrl = 'https://fork-ai-cfya.vercel.app'
+
+afterEach(() => {
+	vi.unstubAllEnvs()
+	vi.resetModules()
+})
 
 describe('SEO foundation', () => {
-	it('publishes only canonical, indexable static routes in the sitemap', () => {
+	it('publishes only canonical, indexable static routes on the configured site', async () => {
+		vi.stubEnv(
+			'NEXT_PUBLIC_BASE_URL',
+			' https://example.com/path?query=1#section '
+		)
+		vi.resetModules()
+		const { default: sitemap } = await import('@/app/sitemap')
 		const urls = sitemap().map((entry) => entry.url)
 
 		expect(urls).toEqual([
-			'https://forkai.tech/',
-			'https://forkai.tech/branching-ai-chat',
-			'https://forkai.tech/policy',
+			'https://example.com/',
+			'https://example.com/branching-ai-chat',
+			'https://example.com/policy',
 		])
-		expect(urls).not.toEqual(
-			expect.arrayContaining([
-				'https://forkai.tech/landing',
-				'https://forkai.tech/login',
-				'https://forkai.tech/signup',
-			])
-		)
 	})
 
-	it('keeps public content crawlable while excluding private application routes', () => {
+	it.each([undefined, 'not a URL', 'file:///tmp/local'])(
+		'falls back to the Vercel production URL for %s',
+		async (configuredUrl) => {
+			vi.stubEnv('NEXT_PUBLIC_BASE_URL', configuredUrl)
+			vi.resetModules()
+			const { absoluteSiteUrl } = await import('@/lib/site-config')
+
+			expect(absoluteSiteUrl('/')).toBe(`${productionUrl}/`)
+		}
+	)
+
+	it('keeps public content crawlable while excluding private application routes', async () => {
+		vi.stubEnv('NEXT_PUBLIC_BASE_URL', undefined)
+		vi.resetModules()
+		const { default: robots } = await import('@/app/robots')
 		const result = robots()
 
-		expect(result.sitemap).toBe('https://forkai.tech/sitemap.xml')
+		expect(result.sitemap).toBe(`${productionUrl}/sitemap.xml`)
 		expect(result.rules).toMatchObject({
 			userAgent: '*',
 			allow: '/',
@@ -39,6 +57,10 @@ describe('SEO foundation', () => {
 		const serialized = JSON.stringify(homepageSchema)
 
 		expect(types).toEqual(['Organization', 'WebSite', 'WebApplication'])
+		expect(graph.slice(0, 2).map((node) => node.alternateName)).toEqual([
+			'Fork AI',
+			'Fork AI',
+		])
 		expect(serialized).toMatch(/ChatGPT.*Claude.*Gemini/)
 		expect(serialized).not.toMatch(/AggregateRating/)
 	})

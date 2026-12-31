@@ -6,6 +6,7 @@ import { RATE_LIMIT_CONSTANTS } from '@/lib/constants'
 import { prisma } from '@/lib/prisma'
 import { logServerError } from '@/lib/server-safe-log'
 import type { MessageSnapshot, ShareSummaryData } from '@/lib/share/types'
+import { absoluteSiteUrl } from '@/lib/site-config'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
@@ -409,7 +410,7 @@ function buildMarkdown(
 	const lines: string[] = [
 		`# ${title}`,
 		'',
-		`*Shared via [ForkAI](https://forkai.tech)*`,
+		`*Shared via [ForkAI](${absoluteSiteUrl('/')})*`,
 		'',
 		'---',
 		'',

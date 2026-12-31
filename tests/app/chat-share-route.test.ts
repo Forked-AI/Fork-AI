@@ -1,5 +1,15 @@
-import { GET, POST } from '@/app/api/chat/share/route'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+	afterAll,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from "vitest";
+
+let GET: typeof import("@/app/api/chat/share/route").GET;
+let POST: typeof import("@/app/api/chat/share/route").POST;
 
 const authMocks = vi.hoisted(() => ({
 	getSession: vi.fn(),
@@ -68,6 +78,17 @@ vi.mock('next/headers', () => ({
 }))
 
 describe('/api/chat/share route', () => {
+	beforeAll(async () => {
+		vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://fork.ai/");
+		const route = await import("@/app/api/chat/share/route");
+		GET = route.GET;
+		POST = route.POST;
+	});
+
+	afterAll(() => {
+		vi.unstubAllEnvs();
+	});
+
 	beforeEach(() => {
 		authMocks.getSession.mockReset()
 		prismaMocks.conversationFindFirst.mockReset()
@@ -78,7 +99,6 @@ describe('/api/chat/share route', () => {
 		prismaMocks.sharedFindMany.mockReset()
 		shareServiceMocks.buildSharePersistencePayload.mockReset()
 
-		process.env.NEXT_PUBLIC_BASE_URL = 'https://fork.ai'
 		authMocks.getSession.mockResolvedValue({ user: { id: 'user-1' } })
 		prismaMocks.conversationFindFirst.mockResolvedValue({
 			id: 'conversation-1',

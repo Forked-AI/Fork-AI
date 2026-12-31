@@ -21,6 +21,7 @@ import type {
 	ShareSummaryData,
 } from "@/lib/share/types";
 import { logServerError } from "@/lib/server-safe-log";
+import { absoluteSiteUrl } from "@/lib/site-config";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -358,12 +359,10 @@ export async function POST(request: Request) {
 					});
 				}
 
-				const origin =
-					process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
 				return {
 					body: {
 						shareToken: share.shareToken,
-						shareUrl: `${origin}/share/${share.shareToken}`,
+						shareUrl: absoluteSiteUrl(`/share/${share.shareToken}`),
 						expiresAt: share.expiresAt?.toISOString() ?? null,
 						messageCount: payload.snapshots.length,
 						hasSummary: !!payload.summary,
@@ -411,8 +410,6 @@ export async function GET(request: Request) {
 		});
 		if (!workspaceResult.ok) return workspaceResult.response;
 		const workspace = workspaceResult.workspace;
-		const origin =
-			process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
 
 		const shares = await prisma.sharedConversation.findMany({
 			where: {
@@ -430,7 +427,7 @@ export async function GET(request: Request) {
 			shares: shares.map((share) => ({
 				id: share.id,
 				shareToken: share.shareToken,
-				shareUrl: `${origin}/share/${share.shareToken}`,
+				shareUrl: absoluteSiteUrl(`/share/${share.shareToken}`),
 				title: share.title,
 				conversationTitle: share.conversation.title,
 				messageCount: (JSON.parse(share.selectedMessageIds) as string[])

@@ -1,4 +1,5 @@
 import SharePage from '@/app/share/[token]/page'
+import { absoluteSiteUrl } from '@/lib/site-config'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -167,6 +168,22 @@ describe('SharePage', () => {
 		expect(screen.getByTestId('share-open-in-fork-ai-floating-cta')).toHaveAttribute(
 			'href',
 			'/login?next=%2Fshare%2Ftoken-1%3FopenInChat%3D1'
+		)
+	})
+
+	it('links Markdown downloads back to the configured site', async () => {
+		const share = await prismaMocks.findUnique()
+		prismaMocks.findUnique.mockResolvedValue({ ...share, allowDownload: true })
+		const view = await SharePage({
+			params: Promise.resolve({ token: 'token-1' }),
+			searchParams: Promise.resolve({}),
+		})
+		render(view)
+
+		const download = screen.getByRole('link', { name: /download/i })
+		const href = download.getAttribute('href') ?? ''
+		expect(decodeURIComponent(href)).toContain(
+			`[ForkAI](${absoluteSiteUrl('/')})`
 		)
 	})
 
